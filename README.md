@@ -5,10 +5,10 @@
 
 ---
 
-## 📊 Portofolio System Analyst & Dokumentasi Arsitektur
-Proyek ini tidak hanya dibangun sebagai implementasi e-commerce *full-stack*, tetapi juga dilengkapi artefak **System Analysis & Design** lengkap:
-- 📋 **[System Analyst Verification Report](docs/SYSTEM_ANALYST_REPORT.md)** — Mencakup **PRD Traceability Matrix**, **FRD/SRS**, **ERD** (12 tabel + 1 view), **UML Diagrams** (*Use Case, Activity, Sequence, Class, State Machine*), **SDLC Audit**, serta **UAT & Security Hardening Matrix**.
-- 📄 **[Dokumen Persyaratan Produk (PRD)](prd%20kuro.pdf)** — Dokumen kebutuhan awal (*Product Requirements Document*).
+## 📐 Arsitektur & Dokumentasi Sistem
+Dokumentasi analisis, perancangan, dan verifikasi sistem tersedia pada tautan berikut:
+- 📄 **[Product Requirements Document (PRD)](prd%20kuro.pdf)** — Spesifikasi kebutuhan produk dan alur pengguna awal.
+- 📋 **[System Analysis & Design Specification](docs/SYSTEM_ANALYST_REPORT.md)** — Dokumentasi lengkap mencakup *PRD Traceability Matrix*, *Functional/Non-Functional Requirements (FRD/SRS)*, *Entity Relationship Diagram (ERD)*, *UML Diagrams* (*Use Case, Activity, Sequence, Class, State Machine*), *SDLC Lifecycle*, serta *UAT & Security Verification Matrix*.
 
 ---
 

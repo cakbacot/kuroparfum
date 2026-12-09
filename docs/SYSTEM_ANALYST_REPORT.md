@@ -1,8 +1,8 @@
-# 📋 Dokumen Verifikasi System Analyst — KURO Atelier (E-Commerce)
+# 📋 System Analysis, Design & Verification Report — KURO Atelier
 
 **Proyek:** KURO (黒) • Haute Parfumerie 1-of-1 Bespoke Tokyo  
-**Tujuan:** Bukti kelulusan audit *System Analyst* (PRD, ERD, UML, dan SDLC) sebelum *push* ke repositori GitHub (`origin: https://github.com/cakbacot/kuroparfum.git`).  
-**Tanggal Verifikasi:** 9 Desember 2026  
+**Cakupan:** Analisis Kebutuhan (PRD/FRD), Pemodelan Data (ERD), Pemodelan Sistem (UML), Siklus Pengembangan (SDLC), serta Verifikasi UAT & Keamanan  
+**Tanggal Pembaruan:** 9 Desember 2026  
 
 ---
 
@@ -461,9 +461,8 @@ Sistem dikembangkan menggunakan model **Iterative & Incremental SDLC** dengan ca
 
 ---
 
-## 6. Kesimpulan System Analyst (Pre-Push Checklist)
+## 6. Ringkasan Verifikasi Sistem (Sign-Off)
 
-* **Kesesuaian PRD:** 100% fitur inti PRD terpenuhi dan diperluas dengan fitur Series 24, Lelang, serta Admin Fulfillment Desk.
-* **Kesiapan ERD & UML:** Seluruh 12 tabel + 1 view (`product_series_view`) serta alur aktor, aktivitas, sequence transaksi, dan arsitektur komponen telah terpetakan sesuai implementasi kode.
-* **Kesiapan Keamanan & Git:** File sensitif (`.env`, `scratch/`, `cookie.txt`) telah diamankan/dikecualikan oleh `.gitignore` dan `.htaccess`.
-* **Catatan Sebelum `git push`:** Terdapat 2 file media baru belum terlacak (`5457b31e700b316f3d100590bb2ad9cb_kuro_v4.mp4` dan `b99705f4c_thumb_1botol.png`) di root folder — pastikan apakah kedua file tersebut memang ingin diikutsertakan ke GitHub atau dipindahkan ke `assets/`.
+* **Kesesuaian PRD & FRD:** Seluruh kebutuhan inti PRD dan ekspansi fungsional (`FR-01` s/d `FR-08`, `NFR-01` s/d `NFR-05`) telah terimplementasi dan terpetakan.
+* **Kesiapan ERD & UML:** Seluruh 12 tabel + 1 view (`product_series_view`) serta 5 diagram UML (*Use Case, Activity, Sequence, Class, State Machine*) konsisten dengan kode produksi.
+* **Kesiapan Keamanan & Repositori:** Kontrol keamanan (Bcrypt, CSRF `X-CSRF-Token`, XSS escaping, row-level locking `FOR UPDATE`, persistent `rate_limits`, dan `.htaccess` hardening) telah aktif dan file sensitif dikecualikan melalui `.gitignore`.
