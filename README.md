@@ -5,6 +5,13 @@
 
 ---
 
+## 📊 Portofolio System Analyst & Dokumentasi Arsitektur
+Proyek ini tidak hanya dibangun sebagai implementasi e-commerce *full-stack*, tetapi juga dilengkapi artefak **System Analysis & Design** lengkap:
+- 📋 **[System Analyst Verification Report](docs/SYSTEM_ANALYST_REPORT.md)** — Mencakup **PRD Traceability Matrix**, **FRD/SRS**, **ERD** (12 tabel + 1 view), **UML Diagrams** (*Use Case, Activity, Sequence, Class, State Machine*), **SDLC Audit**, serta **UAT & Security Hardening Matrix**.
+- 📄 **[Dokumen Persyaratan Produk (PRD)](prd%20kuro.pdf)** — Dokumen kebutuhan awal (*Product Requirements Document*).
+
+---
+
 ## 🌟 1. Visi & Informasi Produk (Sesuai PRD)
 Website ini adalah platform mini e-commerce yang dirancang khusus untuk menghubungkan secara langsung antara pembeli terpilih dengan **Kuro sebagai pembuat parfum (Master Perfumer)**.
 - **Tingkat Eksklusivitas Tertinggi:** Produk dibuat secara khusus dengan seri terbatas, di mana karya utama merupakan **Edisi Tunggal (1-of-1 Edition)** yang **hanya dimiliki oleh 1 orang saja di seluruh dunia**.

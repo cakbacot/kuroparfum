@@ -29,6 +29,24 @@ Sumber acuan utama: [prd kuro.pdf](file:///e:/ngampus/e-commerce/prd%20kuro.pdf)
 * **Verifikasi COA Publik:** Halaman [verifikasi.php](file:///e:/ngampus/e-commerce/verifikasi.php) untuk mengecek keabsahan *Certificate of Authenticity*.
 * **Kuro Master Desk (Admin Panel):** Halaman [admin.php](file:///e:/ngampus/e-commerce/admin.php) untuk KPI, manajemen pesanan & *fulfillment*, CRUD produk, manajemen lelang, kurasi *whitelist*, dan generator kode undangan VIP.
 
+### 1.3 Spesifikasi Kebutuhan Fungsional & Non-Fungsional (FRD / SRS Summary)
+
+| ID | Kategori | Deskripsi Kebutuhan Sistem | Modul / Endpoint Terkait |
+|---|---|---|---|
+| **FR-01** | Autentikasi & RBAC | Sistem membedakan hak akses *Guest*, *Client*, *Sovereign VIP* (`approved`), dan *Admin* (`kuro_admin`). | `api/auth.php`, `config/helpers.php` |
+| **FR-02** | Kurasi & Invite Code | Pengguna dapat mengajukan permohonan whitelist atau menebus kode undangan VIP berkuota (`max_uses`). | `api/whitelist.php`, `api/admin.php` |
+| **FR-03** | Katalog Bertingkat | Produk `Limited Edition` (1-of-1) mengunci harga & tombol akuisisi bagi non-whitelist; `Series 24` terbuka untuk user login. | `api/products.php`, `product_series_view` |
+| **FR-04** | Keranjang & Checkout | Pengelolaan item keranjang dengan batas stok dan penerbitan faktur `checkout_review` + pengurangan stok atomik. | `api/cart.php` |
+| **FR-05** | Akuisisi 1-of-1 & COA | Transaksi karya tunggal menghasilkan `orders`, `coa_serial`, dan hash SHA-256 serta mengubah status produk menjadi `acquired`. | `api/orders.php`, `verifikasi.php` |
+| **FR-06** | Lelang Eksklusif | Penawaran bid wajib memenuhi kelipatan minimum (`auction_increment`) dan waktu tutup (`auction_end_time`). | `api/auction.php`, `lelang.php` |
+| **FR-07** | Direct Concierge | Saluran komunikasi 1-on-1 antara klien (`thread_client_{id}`) dan `kuro_admin` dengan notifikasi otomatis status pesanan. | `api/concierge.php`, `kolektor.php` |
+| **FR-08** | Fulfillment Admin | Admin memperbarui status pembayaran, status pengiriman (`menunggu`→`dikemas`→`dikirim`→`selesai`), kurir, dan resi. | `api/orders.php`, `admin.php` |
+| **NFR-01** | Keamanan Sesi & Password | Kata sandi di-hash dengan Bcrypt; cookie sesi memakai `httponly`, `samesite=Lax`, `use_strict_mode`, dan `session_regenerate_id()`. | `config/helpers.php`, `api/auth.php` |
+| **NFR-02** | Proteksi CSRF & XSS | Seluruh endpoint mutasi wajib `POST` + validasi `Origin` & `X-CSRF-Token`; output DOM di-escape dengan `escapeHtml()`. | `config/helpers.php`, `assets/js/kuro.js` |
+| **NFR-03** | Integritas Transaksi | Operasi stok, bid lelang, dan klaim kode VIP menggunakan transaksi InnoDB + row lock `SELECT ... FOR UPDATE`. | `api/cart.php`, `api/auction.php`, `api/orders.php` |
+| **NFR-04** | Brute-Force Defense | Pembatasan percobaan gagal login secara persisten di tabel `rate_limits`. | `config/helpers.php`, `database/schema.sql` |
+| **NFR-05** | Server Hardening | Pemblokiran akses HTTP langsung ke `config/`, `database/`, `includes/`, `scratch/`, `.env`, dan file `.sql`/`.pdf` via `.htaccess`. | `.htaccess`, `scratch/.htaccess` |
+
 ---
 
 ## 2. Entity Relationship Diagram (ERD)
@@ -382,6 +400,35 @@ classDiagram
     AuctionAPI --> SecurityHelpers
 ```
 
+### 3.5 State Machine Diagram (Siklus Status Pesanan & Lelang)
+
+```mermaid
+stateDiagram-v2
+    state "Siklus Pembayaran & Akuisisi (orders.payment_status)" as Payment {
+        [*] --> checkout_review : Checkout Series 24
+        [*] --> confirmed : Akuisisi 1-of-1
+        checkout_review --> pending_verification : Bukti Transfer
+        pending_verification --> confirmed : Verifikasi Admin
+        confirmed --> completed : Transaksi Selesai
+        checkout_review --> cancelled : Dibatalkan
+    }
+
+    state "Siklus Pengiriman (orders.fulfillment_status)" as Fulfillment {
+        [*] --> menunggu
+        menunggu --> dikemas : Admin Proses Packaging
+        dikemas --> dikirim : Input Kurir & Resi
+        dikirim --> selesai : Diterima Kolektor
+        menunggu --> dibatalkan : Pesanan Batal
+    }
+
+    state "Siklus Lelang (products.auction_status)" as Auction {
+        [*] --> upcoming
+        upcoming --> open : Admin Buka Lelang
+        open --> closed : Admin Tutup / Waktu Habis
+        open --> cancelled : Dibatalkan
+    }
+```
+
 ---
 
 ## 4. Laporan Audit SDLC (Software Development Life Cycle)
@@ -399,7 +446,22 @@ Sistem dikembangkan menggunakan model **Iterative & Incremental SDLC** dengan ca
 
 ---
 
-## 5. Kesimpulan System Analyst (Pre-Push Checklist)
+## 5. Matriks UAT (User Acceptance Testing) & Audit Risiko Keamanan
+
+| Test ID | Skenario Pengujian (UAT / Security) | Hasil yang Diharapkan | Status |
+|---|---|---|---|
+| **UAT-01** | Pengunjung belum login mencoba melihat harga produk `Limited Edition` (1-of-1). | Harga dan tombol akuisisi terkunci (`Terkunci — Akses Kolektor Diperlukan`). | ✅ Lulus |
+| **UAT-02** | Pengunjung menebus kode undangan valid (`KURO-VIP-2026`) lalu mendaftar. | Akun otomatis berstatus `approved` dan kuota `times_used` bertambah secara atomik. | ✅ Lulus |
+| **UAT-03** | Anggota login menambah produk `Series 24` ke keranjang & menyelesaikan checkout. | Stok berkurang dengan `FOR UPDATE`, status `checkout_review`, Invoice + SHA-256 terbit. | ✅ Lulus |
+| **UAT-04** | Penawar memasang bid di bawah `next_minimum_bid` pada lelang aktif. | Sistem menolak (`400 Bad Request`) dengan pesan nominal minimum yang sah. | ✅ Lulus |
+| **SEC-01** | Permintaan `POST` mutasi data tanpa header `X-CSRF-Token` atau lintas `Origin`. | Ditolak oleh `requirePost()` dengan HTTP `403 Forbidden`. | ✅ Terlindungi |
+| **SEC-02** | Injeksi payload HTML/JS pada pesan *Direct Concierge* atau alamat pengiriman. | Output di-encode oleh `escapeHtml()` sehingga tidak dieksekusi browser. | ✅ Terlindungi |
+| **SEC-03** | Akses HTTP langsung ke direktori `scratch/`, `config/`, atau `database/`. | Diblokir oleh `.htaccess` dan guard `php_sapi_name() !== 'cli'` (`403 Forbidden`). | ✅ Terlindungi |
+| **SEC-04** | Pengajuan whitelist tanpa login memakai email kolektor VIP yang sudah terdaftar. | Ditolak (`409 Conflict`) sehingga status VIP kolektor lain tidak dapat diturunkan. | ✅ Terlindungi |
+
+---
+
+## 6. Kesimpulan System Analyst (Pre-Push Checklist)
 
 * **Kesesuaian PRD:** 100% fitur inti PRD terpenuhi dan diperluas dengan fitur Series 24, Lelang, serta Admin Fulfillment Desk.
 * **Kesiapan ERD & UML:** Seluruh 12 tabel + 1 view (`product_series_view`) serta alur aktor, aktivitas, sequence transaksi, dan arsitektur komponen telah terpetakan sesuai implementasi kode.
