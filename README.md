@@ -7,7 +7,7 @@
 
 ## 📐 Arsitektur & Dokumentasi Sistem
 Dokumentasi analisis, perancangan, dan verifikasi sistem tersedia pada tautan berikut:
-- 📄 **[Product Requirements Document (PRD)](prd%20kuro.pdf)** — Spesifikasi kebutuhan produk dan alur pengguna awal.
+- 📄 **[Product Requirements Document (PRD)](docs/prd-kuro.pdf)** — Spesifikasi kebutuhan produk dan alur pengguna awal.
 - 📋 **[System Analysis & Design Specification](docs/SYSTEM_ANALYST_REPORT.md)** — Dokumentasi lengkap mencakup *PRD Traceability Matrix*, *Functional/Non-Functional Requirements (FRD/SRS)*, *Entity Relationship Diagram (ERD)*, *UML Diagrams* (*Use Case, Activity, Sequence, Class, State Machine*), *SDLC Lifecycle*, serta *UAT & Security Verification Matrix*.
 
 ---
@@ -145,13 +145,34 @@ Platform kini telah dirapikan menjadi struktur multi-halaman terpisah untuk menc
 
 | Halaman | URL | Fungsi & Fitur Utama |
 |---|---|---|
-| **Beranda** | [`index.php`](http://127.0.0.1:8000/index.php) | Teaser visual beresolusi tinggi, pintu masuk ruang pamer, ringkasan filosofi Shibui, dan gerbang akses VIP. |
-| **Ruang Pamer (Showroom)** | [`koleksi.php`](http://127.0.0.1:8000/koleksi.php) | Katalog lengkap karya 1-of-1 Bespoke & Series 24, piramida olfaktori 3 tingkat, filter instan, dan keranjang belanja. |
-| **Filosofi & Seni** | [`filosofi.php`](http://127.0.0.1:8000/filosofi.php) | 4 Pilar Craftsmanship: Kayu Kyara 300 Tahun, Kristal Obsidian Hitam, Ukiran Emas 24K, dan Cap Segel Hanko. |
-| **Akses VIP** | [`whitelist.php`](http://127.0.0.1:8000/whitelist.php) | Portal penebusan kode undangan 12 digit instan dan formulir pengajuan kurasi identitas calon kolektor. |
-| **Verifikasi COA** | [`verifikasi.php`](http://127.0.0.1:8000/verifikasi.php) | Mesin pelacak keaslian sertifikat digital COA dunia berdasarkan hash kriptografis SHA-256 dan nomor seri arsip. |
-| **Portal Kolektor** | [`kolektor.php`](http://127.0.0.1:8000/kolektor.php) | Riwayat pesanan kolektor, pelacak status pengiriman 4 tahap (Menunggu -> Dikemas -> Dikirim -> Diterima), dan Direct Concierge. |
-| **Kuro Master Desk (Admin)** | [`admin.php`](http://127.0.0.1:8000/admin.php) | **Halaman admin mandiri khusus Kuro Master**: Dashboard KPI, Manajemen Pesanan & Pelacakan Pengiriman (Fulfillment), CRUD Produk Lengkap, Kurasi Whitelist, dan Generator Kode Undangan VIP. *(Terproteksi hak akses kuro_admin)* |
+| **Beranda** | [`index.php`](index.php) | Teaser visual beresolusi tinggi, pintu masuk ruang pamer, ringkasan filosofi Shibui, dan gerbang akses VIP. |
+| **Ruang Pamer (Showroom)** | [`koleksi.php`](koleksi.php) | Katalog lengkap karya 1-of-1 Bespoke & Series 24, piramida olfaktori 3 tingkat, filter instan, dan keranjang belanja. |
+| **Ruang Lelang (Auction)** | [`lelang.php`](lelang.php) | Sistem lelang eksklusif *real-time* untuk karya langka dengan validasi kelipatan bid dan penguncian transaksi. |
+| **Filosofi & Seni** | [`filosofi.php`](filosofi.php) | 4 Pilar Craftsmanship: Kayu Kyara 300 Tahun, Kristal Obsidian Hitam, Ukiran Emas 24K, dan Cap Segel Hanko. |
+| **Akses VIP** | [`whitelist.php`](whitelist.php) | Portal penebusan kode undangan instan dan formulir pengajuan kurasi identitas calon kolektor. |
+| **Verifikasi COA** | [`verifikasi.php`](verifikasi.php) | Mesin pelacak keaslian sertifikat digital COA dunia berdasarkan hash kriptografis SHA-256 dan nomor seri arsip. |
+| **Portal Kolektor** | [`kolektor.php`](kolektor.php) | Riwayat pesanan kolektor, pelacak status pengiriman 4 tahap (Menunggu -> Dikemas -> Dikirim -> Diterima), dan Direct Concierge. |
+| **Kuro Master Desk (Admin)** | [`admin.php`](admin.php) | **Halaman admin mandiri khusus Kuro Master**: Dashboard KPI, Manajemen Pesanan & Pelacakan Pengiriman (Fulfillment), CRUD Produk, Manajemen Lelang, Kurasi Whitelist, dan Generator Kode Undangan VIP. *(Terproteksi hak akses `kuro_admin`)* |
+
+---
+
+## 📁 Struktur Direktori Repositori
+
+```text
+.
+├── api/                  # REST API endpoints (auth, products, cart, orders, auction, concierge, whitelist, admin)
+├── assets/
+│   ├── css/              # Stylesheet kustom (kuro.css)
+│   ├── images/           # Aset visual flacon & hero
+│   └── js/               # Client controller, CSRF fetch interceptor, & UI logic (kuro.js)
+├── config/               # Koneksi PDO database & helper keamanan (session, CSRF, rate limit, RBAC)
+├── database/             # Skema MySQL/MariaDB & skrip migrasi/patch inkremental
+├── docs/                 # Dokumen PRD & System Analysis, Design & Verification Report (ERD, UML, FRD, SDLC)
+├── includes/             # Shared layout templates (header.php, footer.php)
+├── .env.example          # Template konfigurasi environment produksi
+├── .htaccess             # Web server hardening & proteksi direktori sensitif
+└── *.php                 # Halaman utama aplikasi multi-page
+```
 
 ---
 

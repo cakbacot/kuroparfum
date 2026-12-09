@@ -1,6 +1,6 @@
-# 📋 System Analysis, Design & Verification Report — KURO Atelier
+﻿# ðŸ“‹ System Analysis, Design & Verification Report â€” KURO Atelier
 
-**Proyek:** KURO (黒) • Haute Parfumerie 1-of-1 Bespoke Tokyo  
+**Proyek:** KURO (é»’) â€¢ Haute Parfumerie 1-of-1 Bespoke Tokyo  
 **Cakupan:** Analisis Kebutuhan (PRD/FRD), Pemodelan Data (ERD), Pemodelan Sistem (UML), Siklus Pengembangan (SDLC), serta Verifikasi UAT & Keamanan  
 **Tanggal Pembaruan:** 9 Desember 2026  
 
@@ -8,26 +8,26 @@
 
 ## 1. Pengecekan PRD (Product Requirements Document)
 
-Sumber acuan utama: [prd kuro.pdf](file:///e:/ngampus/e-commerce/prd%20kuro.pdf) (*Dokumen Persyaratan Produk — Draf Awal*).
+Sumber acuan utama: [prd-kuro.pdf](prd-kuro.pdf) (*Dokumen Persyaratan Produk â€” Draf Awal*).
 
 ### 1.1 Matriks Keterlacakan PRD (PRD Traceability Matrix)
 
-| No | Kebutuhan PRD (`prd kuro.pdf`) | Implementasi Aktual di Sistem | Status |
+| No | Kebutuhan PRD (`prd-kuro.pdf`) | Implementasi Aktual di Sistem | Status |
 |---|---|---|---|
-| 1 | **Visi & Positioning:** Platform mini e-commerce parfum mewah, elegan, eksekutif, penghubung langsung pembeli dengan Kuro (*Master Perfumer*). | Halaman [index.php](file:///e:/ngampus/e-commerce/index.php), [filosofi.php](file:///e:/ngampus/e-commerce/filosofi.php), [koleksi.php](file:///e:/ngampus/e-commerce/koleksi.php), dan saluran komunikasi privat ke `kuro_admin`. | ✅ Terpenuhi |
-| 2 | **Sistem Akses Tertutup (Private Access / Whitelist):** Sistem *invite-only* atau pengajuan keanggotaan (*whitelist*) sebelum melihat harga dan membeli karya eksklusif. | [whitelist.php](file:///e:/ngampus/e-commerce/whitelist.php) & [api/whitelist.php](file:///e:/ngampus/e-commerce/api/whitelist.php) (`apply`, `verify_code`, `review_request`). Harga produk `Limited Edition` (1-of-1) dikunci untuk non-whitelist. | ✅ Terpenuhi |
-| 3 | **Katalog Seri Terbatas (Bespoke Showcase):** Detail, cerita, komposisi (piramida olfaktori), serta label khusus edisi tunggal (`1-of-1 edition`). | [koleksi.php](file:///e:/ngampus/e-commerce/koleksi.php) & [api/products.php](file:///e:/ngampus/e-commerce/api/products.php). Menampilkan badge `1-OF-1 GLOBAL EDITION`, nomor seri unik, serta tabel `olfactory_notes` (*top, heart, base*). | ✅ Terpenuhi |
-| 4 | **Layanan Direct Concierge:** Komunikasi privat aman antara pembeli dan Kuro untuk personalisasi, ukiran, dan konsultasi. | [api/concierge.php](file:///e:/ngampus/e-commerce/api/concierge.php) (`get_thread`, `send_message`, `list_threads`, `quick_templates`) terintegrasi di modal Concierge dan [kolektor.php](file:///e:/ngampus/e-commerce/kolektor.php). | ✅ Terpenuhi |
-| 5 | **High-Value Checkout:** Mendukung transaksi nominal besar dengan keamanan tinggi (misal *wire transfer* / kartu kredit limit tinggi). | [api/orders.php](file:///e:/ngampus/e-commerce/api/orders.php) (`create_acquisition`) untuk akuisisi 1-of-1 mendukung `wire_reference` & BCA Prioritas Executive Wire Transfer + penerbitan COA SHA-256. *(Catatan: untuk ekspansi Series 24 di [api/cart.php](file:///e:/ngampus/e-commerce/api/cart.php), checkout berhenti pada tahap `checkout_review` & penguncian stok sebelum pemilihan metode pembayaran sesuai kebijakan ekspansi).* | ✅ Terpenuhi |
-| 6 | **Alur Pengguna (User Flow 4 Tahap):** Landing Page Teaser → Verifikasi/Whitelist → Showroom → Konsultasi & Akuisisi. | Navigasi multi-halaman terstruktur: `index.php` → `whitelist.php` → `koleksi.php` → `kolektor.php` & `verifikasi.php`. | ✅ Terpenuhi |
-| 7 | **Tech Stack:** HTML5, Tailwind CSS, JavaScript ES6+. *(Ditambah PHP 8.2 + MariaDB/MySQL untuk persistensi penuh).* | Seluruh tampilan menggunakan HTML5 + Tailwind CSS + [assets/js/kuro.js](file:///e:/ngampus/e-commerce/assets/js/kuro.js) dengan backend REST API PHP PDO & MySQL (`kuro_ecommerce`). | ✅ Terpenuhi & Ditingkatkan |
-| 8 | **Art Direction (Japanese Executive Style):** Wabi-sabi & Shibui, skema warna Hitam (`#070708`), Emas (`#D4AF37`), dan Putih. | Dikonfigurasi di [includes/header.php](file:///e:/ngampus/e-commerce/includes/header.php) dan [assets/css/kuro.css](file:///e:/ngampus/e-commerce/assets/css/kuro.css) lengkap dengan tipografi *Cinzel*, *Outfit*, dan *Noto Serif JP*. | ✅ Terpenuhi |
+| 1 | **Visi & Positioning:** Platform mini e-commerce parfum mewah, elegan, eksekutif, penghubung langsung pembeli dengan Kuro (*Master Perfumer*). | Halaman [index.php](../index.php), [filosofi.php](../filosofi.php), [koleksi.php](../koleksi.php), dan saluran komunikasi privat ke `kuro_admin`. | âœ… Terpenuhi |
+| 2 | **Sistem Akses Tertutup (Private Access / Whitelist):** Sistem *invite-only* atau pengajuan keanggotaan (*whitelist*) sebelum melihat harga dan membeli karya eksklusif. | [whitelist.php](../whitelist.php) & [api/whitelist.php](../api/whitelist.php) (`apply`, `verify_code`, `review_request`). Harga produk `Limited Edition` (1-of-1) dikunci untuk non-whitelist. | âœ… Terpenuhi |
+| 3 | **Katalog Seri Terbatas (Bespoke Showcase):** Detail, cerita, komposisi (piramida olfaktori), serta label khusus edisi tunggal (`1-of-1 edition`). | [koleksi.php](../koleksi.php) & [api/products.php](../api/products.php). Menampilkan badge `1-OF-1 GLOBAL EDITION`, nomor seri unik, serta tabel `olfactory_notes` (*top, heart, base*). | âœ… Terpenuhi |
+| 4 | **Layanan Direct Concierge:** Komunikasi privat aman antara pembeli dan Kuro untuk personalisasi, ukiran, dan konsultasi. | [api/concierge.php](../api/concierge.php) (`get_thread`, `send_message`, `list_threads`, `quick_templates`) terintegrasi di modal Concierge dan [kolektor.php](../kolektor.php). | âœ… Terpenuhi |
+| 5 | **High-Value Checkout:** Mendukung transaksi nominal besar dengan keamanan tinggi (misal *wire transfer* / kartu kredit limit tinggi). | [api/orders.php](../api/orders.php) (`create_acquisition`) untuk akuisisi 1-of-1 mendukung `wire_reference` & BCA Prioritas Executive Wire Transfer + penerbitan COA SHA-256. *(Catatan: untuk ekspansi Series 24 di [api/cart.php](../api/cart.php), checkout berhenti pada tahap `checkout_review` & penguncian stok sebelum pemilihan metode pembayaran sesuai kebijakan ekspansi).* | âœ… Terpenuhi |
+| 6 | **Alur Pengguna (User Flow 4 Tahap):** Landing Page Teaser â†’ Verifikasi/Whitelist â†’ Showroom â†’ Konsultasi & Akuisisi. | Navigasi multi-halaman terstruktur: `index.php` â†’ `whitelist.php` â†’ `koleksi.php` â†’ `kolektor.php` & `verifikasi.php`. | âœ… Terpenuhi |
+| 7 | **Tech Stack:** HTML5, Tailwind CSS, JavaScript ES6+. *(Ditambah PHP 8.2 + MariaDB/MySQL untuk persistensi penuh).* | Seluruh tampilan menggunakan HTML5 + Tailwind CSS + [assets/js/kuro.js](../assets/js/kuro.js) dengan backend REST API PHP PDO & MySQL (`kuro_ecommerce`). | âœ… Terpenuhi & Ditingkatkan |
+| 8 | **Art Direction (Japanese Executive Style):** Wabi-sabi & Shibui, skema warna Hitam (`#070708`), Emas (`#D4AF37`), dan Putih. | Dikonfigurasi di [includes/header.php](../includes/header.php) dan [assets/css/kuro.css](../assets/css/kuro.css) lengkap dengan tipografi *Cinzel*, *Outfit*, dan *Noto Serif JP*. | âœ… Terpenuhi |
 
 ### 1.2 Fitur Tambahan (Post-PRD Expansions)
-* **Kuro Series 24 & Keranjang Belanja:** Edisi terbatas 24 botol (`Premium Series`, `Deluxe Series`, `Reguler Series`) dengan fitur keranjang ([api/cart.php](file:///e:/ngampus/e-commerce/api/cart.php)) dan penerbitan Invoice resmi berstempel *Hanko* dan hash SHA-256.
-* **Sistem Lelang Eksklusif (Auction):** Halaman [lelang.php](file:///e:/ngampus/e-commerce/lelang.php) & [api/auction.php](file:///e:/ngampus/e-commerce/api/auction.php) untuk penawaran karya langka secara *real-time* dengan penguncian baris database (`FOR UPDATE`).
-* **Verifikasi COA Publik:** Halaman [verifikasi.php](file:///e:/ngampus/e-commerce/verifikasi.php) untuk mengecek keabsahan *Certificate of Authenticity*.
-* **Kuro Master Desk (Admin Panel):** Halaman [admin.php](file:///e:/ngampus/e-commerce/admin.php) untuk KPI, manajemen pesanan & *fulfillment*, CRUD produk, manajemen lelang, kurasi *whitelist*, dan generator kode undangan VIP.
+* **Kuro Series 24 & Keranjang Belanja:** Edisi terbatas 24 botol (`Premium Series`, `Deluxe Series`, `Reguler Series`) dengan fitur keranjang ([api/cart.php](../api/cart.php)) dan penerbitan Invoice resmi berstempel *Hanko* dan hash SHA-256.
+* **Sistem Lelang Eksklusif (Auction):** Halaman [lelang.php](../lelang.php) & [api/auction.php](../api/auction.php) untuk penawaran karya langka secara *real-time* dengan penguncian baris database (`FOR UPDATE`).
+* **Verifikasi COA Publik:** Halaman [verifikasi.php](../verifikasi.php) untuk mengecek keabsahan *Certificate of Authenticity*.
+* **Kuro Master Desk (Admin Panel):** Halaman [admin.php](../admin.php) untuk KPI, manajemen pesanan & *fulfillment*, CRUD produk, manajemen lelang, kurasi *whitelist*, dan generator kode undangan VIP.
 
 ### 1.3 Spesifikasi Kebutuhan Fungsional & Non-Fungsional (FRD / SRS Summary)
 
@@ -40,7 +40,7 @@ Sumber acuan utama: [prd kuro.pdf](file:///e:/ngampus/e-commerce/prd%20kuro.pdf)
 | **FR-05** | Akuisisi 1-of-1 & COA | Transaksi karya tunggal menghasilkan `orders`, `coa_serial`, dan hash SHA-256 serta mengubah status produk menjadi `acquired`. | `api/orders.php`, `verifikasi.php` |
 | **FR-06** | Lelang Eksklusif | Penawaran bid wajib memenuhi kelipatan minimum (`auction_increment`) dan waktu tutup (`auction_end_time`). | `api/auction.php`, `lelang.php` |
 | **FR-07** | Direct Concierge | Saluran komunikasi 1-on-1 antara klien (`thread_client_{id}`) dan `kuro_admin` dengan notifikasi otomatis status pesanan. | `api/concierge.php`, `kolektor.php` |
-| **FR-08** | Fulfillment Admin | Admin memperbarui status pembayaran, status pengiriman (`menunggu`→`dikemas`→`dikirim`→`selesai`), kurir, dan resi. | `api/orders.php`, `admin.php` |
+| **FR-08** | Fulfillment Admin | Admin memperbarui status pembayaran, status pengiriman (`menunggu`â†’`dikemas`â†’`dikirim`â†’`selesai`), kurir, dan resi. | `api/orders.php`, `admin.php` |
 | **NFR-01** | Keamanan Sesi & Password | Kata sandi di-hash dengan Bcrypt; cookie sesi memakai `httponly`, `samesite=Lax`, `use_strict_mode`, dan `session_regenerate_id()`. | `config/helpers.php`, `api/auth.php` |
 | **NFR-02** | Proteksi CSRF & XSS | Seluruh endpoint mutasi wajib `POST` + validasi `Origin` & `X-CSRF-Token`; output DOM di-escape dengan `escapeHtml()`. | `config/helpers.php`, `assets/js/kuro.js` |
 | **NFR-03** | Integritas Transaksi | Operasi stok, bid lelang, dan klaim kode VIP menggunakan transaksi InnoDB + row lock `SELECT ... FOR UPDATE`. | `api/cart.php`, `api/auction.php`, `api/orders.php` |
@@ -51,7 +51,7 @@ Sumber acuan utama: [prd kuro.pdf](file:///e:/ngampus/e-commerce/prd%20kuro.pdf)
 
 ## 2. Entity Relationship Diagram (ERD)
 
-Struktur basis data diverifikasi langsung dari [database/schema.sql](file:///e:/ngampus/e-commerce/database/schema.sql), [database/patch_series24.sql](file:///e:/ngampus/e-commerce/database/patch_series24.sql), [database/patch_admin_orders.sql](file:///e:/ngampus/e-commerce/database/patch_admin_orders.sql), dan [database/patch_auction.sql](file:///e:/ngampus/e-commerce/database/patch_auction.sql).
+Struktur basis data diverifikasi langsung dari [database/schema.sql](../database/schema.sql), [database/patch_series24.sql](../database/patch_series24.sql), [database/patch_admin_orders.sql](../database/patch_admin_orders.sql), dan [database/patch_auction.sql](../database/patch_auction.sql).
 
 ```mermaid
 erDiagram
@@ -227,7 +227,7 @@ erDiagram
 
 > [!NOTE]
 > **Catatan Konsistensi Skema SQL (Temuan System Analyst):**  
-> Terdapat database view `product_series_view` (didefinisikan di `patch_auction.sql`) yang menghitung `series_category` dan `series_rank` secara dinamis berdasarkan `initial_stock`/`stock`. Selain itu, pada tabel `orders`, kolom `fulfillment_status` yang aktif digunakan oleh [api/orders.php](file:///e:/ngampus/e-commerce/api/orders.php) dan [kolektor.php](file:///e:/ngampus/e-commerce/kolektor.php) adalah definisi dari `patch_admin_orders.sql` (`menunggu`, `dikemas`, `dikirim`, `selesai`, `dibatalkan` + `courier_name`, `tracking_number`, `fulfillment_notes`). Pastikan urutan migrasi di lingkungan baru tidak menimpa kolom tersebut dengan enum versi lama di `patch_auction.sql`.
+> Terdapat database view `product_series_view` (didefinisikan di `patch_auction.sql`) yang menghitung `series_category` dan `series_rank` secara dinamis berdasarkan `initial_stock`/`stock`. Selain itu, pada tabel `orders`, kolom `fulfillment_status` yang aktif digunakan oleh [api/orders.php](../api/orders.php) dan [kolektor.php](../kolektor.php) adalah definisi dari `patch_admin_orders.sql` (`menunggu`, `dikemas`, `dikirim`, `selesai`, `dibatalkan` + `courier_name`, `tracking_number`, `fulfillment_notes`). Pastikan urutan migrasi di lingkungan baru tidak menimpa kolom tersebut dengan enum versi lama di `patch_auction.sql`.
 
 ---
 
@@ -237,10 +237,10 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    Guest(["👤 Tamu (Guest)"])
-    Client(["🛒 Anggota Terdaftar"])
-    VIP(["👑 Sovereign VIP Collector"])
-    Admin(["⚜️ Kuro Master (Admin)"])
+    Guest(["ðŸ‘¤ Tamu (Guest)"])
+    Client(["ðŸ›’ Anggota Terdaftar"])
+    VIP(["ðŸ‘‘ Sovereign VIP Collector"])
+    Admin(["âšœï¸ Kuro Master (Admin)"])
 
     subgraph KURO_SYSTEM["Sistem E-Commerce KURO Atelier"]
         UC1["Lihat Teaser & Filosofi"]
@@ -437,12 +437,12 @@ Sistem dikembangkan menggunakan model **Iterative & Incremental SDLC** dengan ca
 
 | Fase SDLC | Aktivitas & Bukti Artefak | Status Verifikasi |
 |---|---|---|
-| **1. Planning & Requirements Analysis** | Penyusunan PRD ([prd kuro.pdf](file:///e:/ngampus/e-commerce/prd%20kuro.pdf)) yang menetapkan visi eksklusivitas, sistem *whitelist*, *bespoke showcase*, *concierge*, dan *high-value checkout*. | ✅ Selesai & Terverifikasi |
-| **2. System & Database Design** | Perancangan skema relasional di [database/schema.sql](file:///e:/ngampus/e-commerce/database/schema.sql) beserta ekspansi terstruktur (`patch_series24.sql`, `patch_admin_orders.sql`, `patch_auction.sql`) dan arsitektur multi-halaman. | ✅ Selesai & Terverifikasi |
-| **3. Implementation (Development)** | Pembangunan 8 modul halaman PHP (`index`, `koleksi`, `lelang`, `filosofi`, `whitelist`, `verifikasi`, `kolektor`, `admin`), 8 endpoint REST API di `api/`, serta SPA-like client controller di [assets/js/kuro.js](file:///e:/ngampus/e-commerce/assets/js/kuro.js). | ✅ Selesai & Terverifikasi |
-| **4. Testing & Quality Assurance** | Pengujian sintaks seluruh 27 file PHP menggunakan `php -l` (0 error), skrip verifikasi CRUD & alur bisnis di `scratch/`, serta pengecekan alur UI/API. | ✅ Selesai & Terverifikasi |
-| **5. Security Hardening (Audit)** | Pengamanan sesi (`httponly`, `samesite=Lax`, `use_strict_mode`, `session_regenerate_id`), Bcrypt hashing, PDO Prepared Statements, proteksi CSRF (`X-CSRF-Token` + `requirePost()`), mitigasi XSS (`escapeHtml`), penguncian transaksi (`FOR UPDATE`), *rate limiting* persisten (`rate_limits`), serta proteksi direktori `.htaccess` dan CLI-only guard pada `scratch/`. | ✅ Lulus Audit Keamanan |
-| **6. Deployment Readiness** | Penyediaan template konfigurasi produksi [.env.example](file:///e:/ngampus/e-commerce/.env.example), aturan [.gitignore](file:///e:/ngampus/e-commerce/.gitignore) (mengecualikan `.env`, `scratch/`, log, dan dump), serta dukungan environment variables di [config/database.php](file:///e:/ngampus/e-commerce/config/database.php). | ✅ Siap Push ke GitHub |
+| **1. Planning & Requirements Analysis** | Penyusunan PRD ([prd-kuro.pdf](prd-kuro.pdf)) yang menetapkan visi eksklusivitas, sistem *whitelist*, *bespoke showcase*, *concierge*, dan *high-value checkout*. | âœ… Selesai & Terverifikasi |
+| **2. System & Database Design** | Perancangan skema relasional di [database/schema.sql](../database/schema.sql) beserta ekspansi terstruktur (`patch_series24.sql`, `patch_admin_orders.sql`, `patch_auction.sql`) dan arsitektur multi-halaman. | âœ… Selesai & Terverifikasi |
+| **3. Implementation (Development)** | Pembangunan 8 modul halaman PHP (`index`, `koleksi`, `lelang`, `filosofi`, `whitelist`, `verifikasi`, `kolektor`, `admin`), 8 endpoint REST API di `api/`, serta SPA-like client controller di [assets/js/kuro.js](../assets/js/kuro.js). | âœ… Selesai & Terverifikasi |
+| **4. Testing & Quality Assurance** | Pengujian sintaks seluruh 27 file PHP menggunakan `php -l` (0 error), skrip verifikasi CRUD & alur bisnis di `scratch/`, serta pengecekan alur UI/API. | âœ… Selesai & Terverifikasi |
+| **5. Security Hardening (Audit)** | Pengamanan sesi (`httponly`, `samesite=Lax`, `use_strict_mode`, `session_regenerate_id`), Bcrypt hashing, PDO Prepared Statements, proteksi CSRF (`X-CSRF-Token` + `requirePost()`), mitigasi XSS (`escapeHtml`), penguncian transaksi (`FOR UPDATE`), *rate limiting* persisten (`rate_limits`), serta proteksi direktori `.htaccess` dan CLI-only guard pada `scratch/`. | âœ… Lulus Audit Keamanan |
+| **6. Deployment Readiness** | Penyediaan template konfigurasi produksi [.env.example](../.env.example), aturan [.gitignore](../.gitignore) (mengecualikan `.env`, `scratch/`, log, dan dump), serta dukungan environment variables di [config/database.php](../config/database.php). | âœ… Siap Push ke GitHub |
 
 ---
 
@@ -450,14 +450,14 @@ Sistem dikembangkan menggunakan model **Iterative & Incremental SDLC** dengan ca
 
 | Test ID | Skenario Pengujian (UAT / Security) | Hasil yang Diharapkan | Status |
 |---|---|---|---|
-| **UAT-01** | Pengunjung belum login mencoba melihat harga produk `Limited Edition` (1-of-1). | Harga dan tombol akuisisi terkunci (`Terkunci — Akses Kolektor Diperlukan`). | ✅ Lulus |
-| **UAT-02** | Pengunjung menebus kode undangan valid (`KURO-VIP-2026`) lalu mendaftar. | Akun otomatis berstatus `approved` dan kuota `times_used` bertambah secara atomik. | ✅ Lulus |
-| **UAT-03** | Anggota login menambah produk `Series 24` ke keranjang & menyelesaikan checkout. | Stok berkurang dengan `FOR UPDATE`, status `checkout_review`, Invoice + SHA-256 terbit. | ✅ Lulus |
-| **UAT-04** | Penawar memasang bid di bawah `next_minimum_bid` pada lelang aktif. | Sistem menolak (`400 Bad Request`) dengan pesan nominal minimum yang sah. | ✅ Lulus |
-| **SEC-01** | Permintaan `POST` mutasi data tanpa header `X-CSRF-Token` atau lintas `Origin`. | Ditolak oleh `requirePost()` dengan HTTP `403 Forbidden`. | ✅ Terlindungi |
-| **SEC-02** | Injeksi payload HTML/JS pada pesan *Direct Concierge* atau alamat pengiriman. | Output di-encode oleh `escapeHtml()` sehingga tidak dieksekusi browser. | ✅ Terlindungi |
-| **SEC-03** | Akses HTTP langsung ke direktori `scratch/`, `config/`, atau `database/`. | Diblokir oleh `.htaccess` dan guard `php_sapi_name() !== 'cli'` (`403 Forbidden`). | ✅ Terlindungi |
-| **SEC-04** | Pengajuan whitelist tanpa login memakai email kolektor VIP yang sudah terdaftar. | Ditolak (`409 Conflict`) sehingga status VIP kolektor lain tidak dapat diturunkan. | ✅ Terlindungi |
+| **UAT-01** | Pengunjung belum login mencoba melihat harga produk `Limited Edition` (1-of-1). | Harga dan tombol akuisisi terkunci (`Terkunci â€” Akses Kolektor Diperlukan`). | âœ… Lulus |
+| **UAT-02** | Pengunjung menebus kode undangan valid (`KURO-VIP-2026`) lalu mendaftar. | Akun otomatis berstatus `approved` dan kuota `times_used` bertambah secara atomik. | âœ… Lulus |
+| **UAT-03** | Anggota login menambah produk `Series 24` ke keranjang & menyelesaikan checkout. | Stok berkurang dengan `FOR UPDATE`, status `checkout_review`, Invoice + SHA-256 terbit. | âœ… Lulus |
+| **UAT-04** | Penawar memasang bid di bawah `next_minimum_bid` pada lelang aktif. | Sistem menolak (`400 Bad Request`) dengan pesan nominal minimum yang sah. | âœ… Lulus |
+| **SEC-01** | Permintaan `POST` mutasi data tanpa header `X-CSRF-Token` atau lintas `Origin`. | Ditolak oleh `requirePost()` dengan HTTP `403 Forbidden`. | âœ… Terlindungi |
+| **SEC-02** | Injeksi payload HTML/JS pada pesan *Direct Concierge* atau alamat pengiriman. | Output di-encode oleh `escapeHtml()` sehingga tidak dieksekusi browser. | âœ… Terlindungi |
+| **SEC-03** | Akses HTTP langsung ke direktori `scratch/`, `config/`, atau `database/`. | Diblokir oleh `.htaccess` dan guard `php_sapi_name() !== 'cli'` (`403 Forbidden`). | âœ… Terlindungi |
+| **SEC-04** | Pengajuan whitelist tanpa login memakai email kolektor VIP yang sudah terdaftar. | Ditolak (`409 Conflict`) sehingga status VIP kolektor lain tidak dapat diturunkan. | âœ… Terlindungi |
 
 ---
 

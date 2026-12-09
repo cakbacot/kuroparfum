@@ -41,6 +41,8 @@ tmp/
 *.cookie
 *cookie*.txt
 *.pid
+*.mp4
+*_thumb_*.png
 
 # Logs & Error Reports
 *.log
