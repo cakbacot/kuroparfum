@@ -53,19 +53,36 @@ switch ($action) {
         break;
 
     case 'generate_invite':
-        $customCode = strtoupper(trim($input['code'] ?? ''));
-        if (empty($customCode)) {
+        requirePost();
+        $customCode = strtoupper(trim((string)($input['code'] ?? '')));
+        if ($customCode === '') {
             $customCode = 'KURO-VIP-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+        } elseif (!preg_match('/^[A-Z0-9_-]{4,50}$/', $customCode)) {
+            jsonResponse(false, 'Format kode undangan hanya boleh menggunakan huruf, angka, tanda hubung (-), atau garis bawah (_) sepanjang 4-50 karakter.', [], 400);
         }
-        $description = trim($input['description'] ?? 'VIP Patron Access Code');
+        $description = trim((string)($input['description'] ?? 'VIP Patron Access Code'));
+        if (mb_strlen($description) > 255) {
+            jsonResponse(false, 'Deskripsi kode undangan terlalu panjang.', [], 400);
+        }
         $maxUses = (int)($input['max_uses'] ?? 1);
+        if ($maxUses < 1 || $maxUses > 1000) {
+            jsonResponse(false, 'Batas penggunaan harus antara 1 hingga 1000.', [], 400);
+        }
 
-        $stmt = $db->prepare("
-            INSERT INTO invite_codes (code, description, max_uses, times_used, is_active, created_at)
-            VALUES (?, ?, ?, 0, 1, NOW())
-        ");
-        $stmt->execute([$customCode, $description, $maxUses]);
-        $codeId = (int)$db->lastInsertId();
+        try {
+            $stmt = $db->prepare("
+                INSERT INTO invite_codes (code, description, max_uses, times_used, is_active, created_at)
+                VALUES (?, ?, ?, 0, 1, NOW())
+            ");
+            $stmt->execute([$customCode, $description, $maxUses]);
+            $codeId = (int)$db->lastInsertId();
+        } catch (PDOException $e) {
+            if ((string)$e->getCode() === '23000') {
+                jsonResponse(false, "Kode undangan '{$customCode}' sudah terdaftar.", [], 409);
+            }
+            error_log('[Kuro Admin Invite Error] ' . $e->getMessage());
+            jsonResponse(false, 'Gagal menerbitkan kode undangan.', [], 500);
+        }
 
         jsonResponse(true, "Kode undangan VIP {$customCode} berhasil diterbitkan.", [
             'id' => $codeId,

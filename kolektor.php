@@ -78,17 +78,17 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Portal Tabs -->
             <div class="flex border-b border-stone-800 text-xs font-serif-luxury tracking-wider gap-2 overflow-x-auto pb-1">
-                <button id="portal-tab-orders" onclick="switchPortalTab('orders')" class="px-5 py-3 rounded-t-xl bg-stone-900 border-t border-x border-amber-400/60 text-amber-300 font-bold flex items-center gap-2 transition-all">
+                <button id="portal-tab-orders" onclick="switchPortalTab('orders')" class="px-4 sm:px-5 py-3 rounded-t-xl bg-stone-900 border-t border-x border-amber-400/60 text-amber-300 font-bold flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                     <i data-lucide="package" class="w-4 h-4"></i>
-                    <span>RIWAYAT PESANAN & PENGIRIMAN</span>
+                    <span>RIWAYAT PESANAN &amp; PENGIRIMAN</span>
                 </button>
-                <button id="portal-tab-concierge" onclick="switchPortalTab('concierge')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all">
+                <button id="portal-tab-concierge" onclick="switchPortalTab('concierge')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>CONCIERGE ATELIER (1-ON-1)</span>
                 </button>
-                <button id="portal-tab-vault" onclick="switchPortalTab('vault')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all">
+                <button id="portal-tab-vault" onclick="switchPortalTab('vault')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                     <i data-lucide="award" class="w-4 h-4"></i>
-                    <span>BRANKAS BOTOL & SERTIFIKAT COA</span>
+                    <span>BRANKAS BOTOL &amp; SERTIFIKAT COA</span>
                 </button>
             </div>
 
@@ -140,9 +140,9 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
 
                     <!-- Input Bar -->
-                    <div class="p-4 border-t border-stone-800 bg-stone-950 flex items-center gap-3">
-                        <input type="text" id="portal-concierge-input" onkeydown="if(event.key==='Enter') sendPortalConcierge()" placeholder="Ketik pesan konsultasi privat atau permintaan grafir..." class="flex-1 bg-stone-900 border border-stone-800 focus:border-amber-400 rounded-xl px-4 py-3 text-xs text-white placeholder-stone-500 outline-none">
-                        <button onclick="sendPortalConcierge()" class="btn-gold px-6 py-3 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg">
+                    <div class="p-3 sm:p-4 border-t border-stone-800 bg-stone-950 flex items-center gap-2 sm:gap-3">
+                        <input type="text" id="portal-concierge-input" onkeydown="if(event.key==='Enter') sendPortalConcierge()" placeholder="Ketik pesan konsultasi privat atau permintaan grafir..." class="flex-1 min-w-0 bg-stone-900 border border-stone-800 focus:border-amber-400 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs text-white placeholder-stone-500 outline-none">
+                        <button onclick="sendPortalConcierge()" class="btn-gold px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shrink-0">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             <span>KIRIM</span>
                         </button>
@@ -215,6 +215,8 @@ async function loadUserPortalOrders() {
             return;
         }
 
+        const esc = (s) => (typeof KuroApp !== 'undefined' && KuroApp.escapeHtml) ? KuroApp.escapeHtml(s) : String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+        const safeImg = (u) => (typeof KuroApp !== 'undefined' && KuroApp.safeImageUrl) ? KuroApp.safeImageUrl(u) : esc(u || 'assets/images/kuro_series24_noir.jpg');
         const orders = data.data.acquisitions;
         let html = '';
 
@@ -250,11 +252,11 @@ async function loadUserPortalOrders() {
                 <div class="glass-kuro p-6 rounded-2xl border border-stone-800 space-y-5">
                     <!-- Order Top Row -->
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-800/80 pb-4">
-                        <div>
-                            <span class="font-mono text-xs text-amber-300 font-bold block">${o.order_number}</span>
-                            <span class="text-[10px] text-stone-500 font-mono">Invoice: ${o.invoice_number || '-'} • Diterbitkan: ${o.created_at}</span>
+                        <div class="min-w-0">
+                            <span class="font-mono text-xs text-amber-300 font-bold block break-all">${esc(o.order_number)}</span>
+                            <span class="text-[10px] text-stone-500 font-mono">Invoice: ${esc(o.invoice_number || '-')} • Diterbitkan: ${esc(o.created_at)}</span>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-mono border ${isPaid ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40' : 'bg-stone-900 text-stone-400 border-stone-800'}">
                                 ${isPaid ? '● LUNAS' : '○ MENUNGGU PEMBAYARAN'}
                             </span>
@@ -267,7 +269,7 @@ async function loadUserPortalOrders() {
                     <!-- Fulfillment Stepper Tracker -->
                     <div class="bg-black/50 p-4 rounded-xl border border-stone-800/60 space-y-3">
                         <div class="text-[10px] font-mono text-stone-500 uppercase tracking-wider">PELACAKAN PENGIRIMAN EKSEKUTIF:</div>
-                        <div class="grid grid-cols-4 gap-2 text-center text-[10px] font-mono">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px] font-mono">
                             <div class="p-2 rounded-lg ${step1}">1. Diterima</div>
                             <div class="p-2 rounded-lg ${step2}">2. Dikemas (Paulownia)</div>
                             <div class="p-2 rounded-lg ${step3}">3. Pengiriman Kurir</div>
@@ -276,9 +278,9 @@ async function loadUserPortalOrders() {
 
                         ${o.courier_name || o.tracking_number ? `
                             <div class="pt-2 text-xs text-stone-300 space-y-1">
-                                ${o.courier_name ? `<div>Kurir Privat: <strong class="text-amber-200">${o.courier_name}</strong></div>` : ''}
-                                ${o.tracking_number ? `<div>No. Resi Pelacakan: <span class="font-mono text-amber-300 font-bold tracking-wider">${o.tracking_number}</span></div>` : ''}
-                                ${o.fulfillment_notes ? `<div class="text-[11px] text-stone-400 italic">"${o.fulfillment_notes}"</div>` : ''}
+                                ${o.courier_name ? `<div>Kurir Privat: <strong class="text-amber-200">${esc(o.courier_name)}</strong></div>` : ''}
+                                ${o.tracking_number ? `<div>No. Resi Pelacakan: <span class="font-mono text-amber-300 font-bold tracking-wider">${esc(o.tracking_number)}</span></div>` : ''}
+                                ${o.fulfillment_notes ? `<div class="text-[11px] text-stone-400 italic">"${esc(o.fulfillment_notes)}"</div>` : ''}
                             </div>
                         ` : ''}
                     </div>
@@ -286,16 +288,16 @@ async function loadUserPortalOrders() {
                     <!-- Items List -->
                     <div class="space-y-2">
                         ${(o.items || []).map(it => `
-                            <div class="flex items-center justify-between text-xs py-1.5 border-b border-stone-900">
-                                <div class="flex items-center gap-3">
-                                    <img src="${it.image_url || 'assets/images/kuro_series24_noir.jpg'}" class="w-10 h-10 object-cover rounded-lg border border-stone-800" alt="${it.product_name}">
-                                    <div>
-                                        <div class="font-semibold text-white">${it.product_name}</div>
-                                        <div class="text-[10px] text-stone-500 font-mono">Jumlah: ${it.quantity} unit • ${it.edition_serial || 'Series 24'}</div>
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs py-1.5 border-b border-stone-900">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${safeImg(it.image_url || 'assets/images/kuro_series24_noir.jpg')}" class="w-10 h-10 object-cover rounded-lg border border-stone-800 shrink-0" alt="${esc(it.product_name)}">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-white truncate">${esc(it.product_name)}</div>
+                                        <div class="text-[10px] text-stone-500 font-mono">Jumlah: ${Number(it.quantity) || 1} unit • ${esc(it.edition_serial || 'Series 24')}</div>
                                     </div>
                                 </div>
-                                <div class="font-serif-luxury text-amber-300 font-bold">
-                                    ${it.subtotal_formatted || it.price_formatted}
+                                <div class="font-serif-luxury text-amber-300 font-bold shrink-0">
+                                    ${esc(it.subtotal_formatted || it.price_formatted)}
                                 </div>
                             </div>
                         `).join('')}
@@ -303,16 +305,16 @@ async function loadUserPortalOrders() {
 
                     <!-- Footer of Order Card -->
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-mono text-stone-500 uppercase block">ALAMAT PENGANTARAN</span>
-                            <p class="text-xs text-stone-300">${o.delivery_address || '-'}</p>
+                            <p class="text-xs text-stone-300 whitespace-pre-line break-words">${esc(o.delivery_address || '-')}</p>
                         </div>
-                        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                             <div class="text-right">
                                 <span class="text-[10px] font-mono text-stone-500 uppercase block">TOTAL NILAI</span>
-                                <span class="font-serif-luxury text-base text-gold-gradient font-bold">${o.total_formatted}</span>
+                                <span class="font-serif-luxury text-base text-gold-gradient font-bold">${esc(o.total_formatted)}</span>
                             </div>
-                            <button onclick="KuroApp.viewOrderInvoiceFromAdmin(${o.id})" class="btn-outline-gold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+                            <button onclick="KuroApp.viewOrderInvoiceFromAdmin(${Number(o.id) || 0})" class="btn-outline-gold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i>
                                 <span>Lihat Invoice</span>
                             </button>
@@ -335,21 +337,22 @@ async function loadPortalConcierge() {
     if (!stream) return;
 
     try {
-        const res = await fetch('api/concierge.php?action=my_thread');
+        const res = await fetch('api/concierge.php?action=get_thread');
         const data = await res.json();
         if (data.success && data.data.messages) {
+            const esc = (s) => (typeof KuroApp !== 'undefined' && KuroApp.escapeHtml) ? KuroApp.escapeHtml(s) : String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
             let html = '';
             data.data.messages.forEach(m => {
                 const isAdmin = m.sender_role === 'kuro_admin';
                 html += `
                     <div class="flex flex-col ${isAdmin ? 'items-start' : 'items-end'} space-y-1">
                         <div class="flex items-center gap-2 text-[10px] font-mono text-stone-500">
-                            <span>${m.sender_name}</span>
+                            <span>${esc(m.sender_name)}</span>
                             <span>•</span>
-                            <span>${m.created_at}</span>
+                            <span>${esc(m.created_at)}</span>
                         </div>
-                        <div class="max-w-md p-3.5 rounded-2xl text-xs leading-relaxed ${isAdmin ? 'bg-amber-950/40 border border-amber-500/30 text-amber-100 rounded-tl-sm' : 'bg-stone-900 border border-stone-800 text-stone-200 rounded-tr-sm'}">
-                            ${m.message}
+                        <div class="max-w-md p-3.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${isAdmin ? 'bg-amber-950/40 border border-amber-500/30 text-amber-100 rounded-tl-sm' : 'bg-stone-900 border border-stone-800 text-stone-200 rounded-tr-sm'}">
+                            ${esc(m.message)}
                         </div>
                     </div>
                 `;
@@ -368,9 +371,13 @@ async function sendPortalConcierge() {
     if (!msg) return;
 
     try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         const res = await fetch('api/concierge.php?action=send_message', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+            },
             body: JSON.stringify({ message: msg })
         });
         const data = await res.json();

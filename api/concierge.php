@@ -15,6 +15,7 @@ $action = $_GET['action'] ?? ($input['action'] ?? 'get_thread');
 
 switch ($action) {
     case 'get_thread':
+    case 'my_thread':
         // Determine thread
         $threadId = $input['thread_id'] ?? ($_GET['thread_id'] ?? '');
 
@@ -60,24 +61,38 @@ switch ($action) {
         break;
 
     case 'send_message':
-        $messageText = trim($input['message'] ?? '');
+        requirePost();
+        $messageText = trim((string)($input['message'] ?? ''));
         $productId = !empty($input['product_id']) ? (int)$input['product_id'] : null;
-        $threadId = $input['thread_id'] ?? '';
+        $threadId = trim((string)($input['thread_id'] ?? ''));
 
-        if (empty($messageText)) {
+        if ($messageText === '') {
             jsonResponse(false, 'Pesan tidak boleh kosong.', [], 400);
+        }
+        if (mb_strlen($messageText) > 5000) {
+            jsonResponse(false, 'Pesan terlalu panjang (maksimal 5000 karakter).', [], 400);
+        }
+
+        if ($productId !== null && $productId > 0) {
+            $pCheck = $db->prepare("SELECT id FROM products WHERE id = ?");
+            $pCheck->execute([$productId]);
+            if (!$pCheck->fetch()) {
+                $productId = null;
+            }
+        } else {
+            $productId = null;
         }
 
         if ($user['role'] === 'kuro_admin') {
             $receiverId = (int)($input['receiver_id'] ?? 0);
-            if (!$receiverId && !empty($threadId) && preg_match('/thread_client_(\d+)/', $threadId, $matches)) {
+            if (!$receiverId && $threadId !== '' && preg_match('/^thread_client_(\d+)$/', $threadId, $matches)) {
                 $receiverId = (int)$matches[1];
             }
             if (!$receiverId) {
-                // Fallback to client 2
-                $receiverId = 2;
+                $firstClient = $db->query("SELECT id FROM users WHERE role != 'kuro_admin' ORDER BY id ASC LIMIT 1")->fetch();
+                $receiverId = $firstClient ? (int)$firstClient['id'] : 2;
             }
-            if (empty($threadId)) {
+            if ($threadId === '' || !preg_match('/^thread_client_\d+$/', $threadId)) {
                 $threadId = "thread_client_{$receiverId}";
             }
             $senderRole = 'kuro_admin';
@@ -85,7 +100,6 @@ switch ($action) {
         } else {
             // Sender is client
             $threadId = "thread_client_{$user['id']}";
-            $receiverId = 1; // Kuro Admin
             $senderRole = 'client';
             $senderName = $user['name'];
         }
@@ -96,11 +110,6 @@ switch ($action) {
         ");
         $stmt->execute([$threadId, $user['id'], $senderName, $senderRole, $productId, $messageText]);
         $msgId = (int)$db->lastInsertId();
-
-        // If client sends message and Kuro is not immediately available, provide an elegant automated Japanese concierge acknowledgment
-        if ($user['role'] === 'client') {
-            // Optional: simulate Kuro's thoughtful atelier response after inquiry
-        }
 
         jsonResponse(true, 'Pesan terkirim ke saluran privat Kuro Atelier.', [
             'message_id' => $msgId,
@@ -119,10 +128,10 @@ switch ($action) {
                 (SELECT message FROM concierge_messages WHERE thread_id = m.thread_id ORDER BY created_at DESC LIMIT 1) as last_message,
                 (SELECT sender_name FROM concierge_messages WHERE thread_id = m.thread_id ORDER BY created_at DESC LIMIT 1) as last_sender,
                 COUNT(CASE WHEN m.is_read = 0 AND m.sender_role = 'client' THEN 1 END) as unread_count,
-                u.id as client_id,
-                u.name as client_name,
-                u.email as client_email,
-                u.title_company as client_title
+                MAX(u.id) as client_id,
+                MAX(u.name) as client_name,
+                MAX(u.email) as client_email,
+                MAX(u.title_company) as client_title
             FROM concierge_messages m
             LEFT JOIN users u ON (m.sender_role = 'client' AND m.sender_id = u.id)
             GROUP BY m.thread_id

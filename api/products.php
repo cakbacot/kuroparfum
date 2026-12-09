@@ -17,14 +17,18 @@ switch ($action) {
         $whitelisted = isWhitelisted();
         $user        = getCurrentUser();
 
-        // Use view for dynamic series_category from stock
+        // Compute dynamic series_category directly from products (no SQL VIEW dependency)
         // Exclude auction products and auction tickets from normal catalog
+        $seriesExpr = productSeriesCategorySql('p');
+        $rankExpr   = productSeriesRankSql('p');
         $stmt = $db->query("
-            SELECT psv.*
-            FROM product_series_view psv
-            WHERE psv.is_auction = 0
-              AND psv.edition_type != 'auction_ticket'
-            ORDER BY psv.series_rank ASC, psv.id ASC
+            SELECT p.*,
+                   {$seriesExpr} AS computed_series_category,
+                   {$rankExpr} AS series_rank
+            FROM products p
+            WHERE p.is_auction = 0
+              AND p.edition_type != 'auction_ticket'
+            ORDER BY series_rank ASC, p.id ASC
         ");
         $products = $stmt->fetchAll();
 
@@ -41,6 +45,8 @@ switch ($action) {
         // Premium / Deluxe / Reguler: all logged-in users can buy via cart
         // Auction products: handled by /api/auction.php
         foreach ($products as &$p) {
+            $p['series_category'] = $p['computed_series_category'];
+            unset($p['computed_series_category']);
             $p['notes'] = $notesByProduct[$p['id']] ?? ['top' => [], 'heart' => [], 'base' => []];
             $p['stock'] = (int)($p['stock'] ?? 1);
             $category   = $p['series_category'];
@@ -48,6 +54,7 @@ switch ($action) {
             if ($category === 'Limited Edition') {
                 // 1-of-1: acquisition model (whitelist only)
                 if (!$whitelisted) {
+                    $p['price']           = null;
                     $p['price_raw']       = null;
                     $p['price_formatted'] = 'Terkunci — Akses Kolektor Diperlukan';
                     $p['can_acquire']     = false;
@@ -80,12 +87,16 @@ switch ($action) {
     case 'admin_list':
         requireAdmin();
         // Admin sees ALL products including auctions, with series category
+        $seriesExpr = productSeriesCategorySql('p');
+        $rankExpr   = productSeriesRankSql('p');
         $stmt = $db->query("
-            SELECT psv.*,
-                   (SELECT COUNT(*) FROM order_items oi WHERE oi.product_id = psv.id) as total_sold_items,
-                   (SELECT MAX(ab.bid_amount) FROM auction_bids ab WHERE ab.product_id = psv.id) as current_highest_bid
-            FROM product_series_view psv
-            ORDER BY psv.series_rank ASC, psv.id DESC
+            SELECT p.*,
+                   {$seriesExpr} AS computed_series_category,
+                   {$rankExpr} AS series_rank,
+                   (SELECT COUNT(*) FROM order_items oi WHERE oi.product_id = p.id) as total_sold_items,
+                   (SELECT MAX(ab.bid_amount) FROM auction_bids ab WHERE ab.product_id = p.id) as current_highest_bid
+            FROM products p
+            ORDER BY series_rank ASC, p.id DESC
         ");
         $products = $stmt->fetchAll();
 
@@ -97,6 +108,8 @@ switch ($action) {
         }
 
         foreach ($products as &$p) {
+            $p['series_category']     = $p['computed_series_category'];
+            unset($p['computed_series_category']);
             $p['price_raw']           = (float)$p['price'];
             $p['price_formatted']     = formatRupiah((float)$p['price']);
             $p['stock']               = (int)($p['stock'] ?? 0);
@@ -115,13 +128,14 @@ switch ($action) {
 
     case 'detail':
         $id = (int)($_GET['id'] ?? ($input['id'] ?? 0));
-        $slug = trim($_GET['slug'] ?? ($input['slug'] ?? ''));
+        $slug = trim((string)($_GET['slug'] ?? ($input['slug'] ?? '')));
+        $seriesExpr = productSeriesCategorySql('p');
 
         if ($id > 0) {
-            $stmt = $db->prepare("SELECT * FROM products WHERE id = ?");
+            $stmt = $db->prepare("SELECT p.*, {$seriesExpr} AS computed_series_category FROM products p WHERE p.id = ?");
             $stmt->execute([$id]);
-        } elseif (!empty($slug)) {
-            $stmt = $db->prepare("SELECT * FROM products WHERE slug = ?");
+        } elseif ($slug !== '') {
+            $stmt = $db->prepare("SELECT p.*, {$seriesExpr} AS computed_series_category FROM products p WHERE p.slug = ?");
             $stmt->execute([$slug]);
         } else {
             jsonResponse(false, 'Identifikasi produk tidak valid.', [], 400);
@@ -131,6 +145,8 @@ switch ($action) {
         if (!$product) {
             jsonResponse(false, 'Karya parfum Kuro tidak ditemukan.', [], 404);
         }
+        $product['series_category'] = $product['computed_series_category'];
+        unset($product['computed_series_category']);
 
         // Fetch olfactory notes grouped by type
         $notesStmt = $db->prepare("SELECT * FROM olfactory_notes WHERE product_id = ?");
@@ -145,26 +161,43 @@ switch ($action) {
 
         $whitelisted = isWhitelisted();
         $user = getCurrentUser();
-        $isSeries24 = ($product['edition_type'] === 'Series-24');
+        $category = $product['series_category'] ?? '';
+        $isLimitedOrOneOfOne = ($category === 'Limited Edition' || $product['edition_type'] === '1-of-1');
+        $isAuction = ((int)($product['is_auction'] ?? 0) === 1);
         $product['stock'] = (int)($product['stock'] ?? 1);
 
-        if ($isSeries24) {
-            $product['price_raw'] = (float)$product['price'];
-            $product['price_formatted'] = formatRupiah((float)$product['price']);
-            $product['can_cart'] = ($product['stock'] > 0);
-            $product['can_acquire'] = false;
-        } else {
+        if ($isLimitedOrOneOfOne && !$isAuction) {
             if (!$whitelisted) {
+                $product['price'] = null;
                 $product['price_raw'] = null;
                 $product['price_formatted'] = 'Terkunci (Akses Whitelist Diperlukan)';
                 $product['can_acquire'] = false;
                 $product['can_cart'] = false;
+                $product['locked'] = true;
             } else {
                 $product['price_raw'] = (float)$product['price'];
                 $product['price_formatted'] = formatRupiah((float)$product['price']);
                 $product['can_acquire'] = ($product['status'] === 'available');
                 $product['can_cart'] = false;
+                $product['locked'] = false;
             }
+        } elseif ($isAuction) {
+            if (!$whitelisted) {
+                $product['price'] = null;
+                $product['price_raw'] = null;
+            } else {
+                $product['price_raw'] = (float)$product['price'];
+            }
+            $product['price_formatted'] = formatRupiah((float)($product['auction_start_price'] ?? 0));
+            $product['can_acquire'] = false;
+            $product['can_cart'] = false;
+            $product['locked'] = false;
+        } else {
+            $product['price_raw'] = (float)$product['price'];
+            $product['price_formatted'] = formatRupiah((float)$product['price']);
+            $product['can_cart'] = ($product['stock'] > 0 && $product['status'] === 'available' && $user !== null);
+            $product['can_acquire'] = false;
+            $product['locked'] = false;
         }
 
         jsonResponse(true, 'Detail karya Kuro ' . $product['name'], [
@@ -174,24 +207,48 @@ switch ($action) {
         break;
 
     case 'create':
+        requirePost();
         requireAdmin();
-        $name                = trim($input['name'] ?? '');
-        $subtitle            = trim($input['subtitle'] ?? '');
-        $japaneseName        = trim($input['japanese_name'] ?? '');
+        $name                = trim((string)($input['name'] ?? ''));
+        $subtitle            = trim((string)($input['subtitle'] ?? ''));
+        $japaneseName        = trim((string)($input['japanese_name'] ?? ''));
         $price               = (float)($input['price'] ?? 0);
         $stock               = isset($input['stock']) ? (int)$input['stock'] : 24;
         $volumeMl            = (int)($input['volume_ml'] ?? 50);
-        $concentration       = trim($input['concentration'] ?? 'Eau de Parfum Intense (26% Concentration)');
-        $description         = trim($input['description'] ?? '');
-        $philosophy          = trim($input['philosophy'] ?? ($input['description'] ?? ''));
-        $flaconCraftsmanship = trim($input['flacon_craftsmanship'] ?? '');
-        $imageUrl            = trim($input['image_url'] ?? 'assets/images/kuro_default.jpg');
-        $status              = $input['status'] ?? 'available';
-        $isAuction           = (int)($input['is_auction'] ?? 0);
-        $auctionStatus       = $isAuction ? ($input['auction_status'] ?? 'upcoming') : null;
+        $concentration       = trim((string)($input['concentration'] ?? 'Eau de Parfum Intense (26% Concentration)'));
+        $description         = trim((string)($input['description'] ?? ''));
+        $philosophy          = trim((string)($input['philosophy'] ?? ($input['description'] ?? '')));
+        $flaconCraftsmanship = trim((string)($input['flacon_craftsmanship'] ?? ''));
+        $imageUrlRaw         = trim((string)($input['image_url'] ?? 'assets/images/kuro_default.jpg'));
+        $status              = (string)($input['status'] ?? 'available');
+        $isAuction           = (int)($input['is_auction'] ?? 0) ? 1 : 0;
+        $auctionStatus       = $isAuction ? (string)($input['auction_status'] ?? 'upcoming') : null;
         $auctionStartPrice   = ($isAuction && isset($input['auction_start_price'])) ? (float)$input['auction_start_price'] : null;
         $auctionIncrement    = ($isAuction && isset($input['auction_increment'])) ? (float)$input['auction_increment'] : null;
-        $auctionEndTime      = ($isAuction && !empty($input['auction_end_time'])) ? trim($input['auction_end_time']) : null;
+        $auctionEndTime      = ($isAuction && !empty($input['auction_end_time'])) ? trim((string)$input['auction_end_time']) : null;
+
+        $imageUrl = sanitizeImageUrl($imageUrlRaw);
+        if ($imageUrl === null) {
+            jsonResponse(false, 'Path atau URL gambar produk tidak valid. Gunakan aset lokal assets/images/ atau URL HTTPS yang valid.', [], 400);
+        }
+        if (!in_array($status, ['available', 'reserved', 'acquired'], true)) {
+            jsonResponse(false, 'Status inventaris tidak valid.', [], 400);
+        }
+        if ($isAuction && !in_array($auctionStatus, ['upcoming', 'open', 'closed', 'cancelled'], true)) {
+            jsonResponse(false, 'Status lelang tidak valid.', [], 400);
+        }
+        if ($auctionEndTime !== null && strtotime($auctionEndTime) === false) {
+            jsonResponse(false, 'Format waktu akhir lelang tidak valid.', [], 400);
+        }
+        if (mb_strlen($name) > 150 || mb_strlen($subtitle) > 255 || mb_strlen($japaneseName) > 100 || mb_strlen($concentration) > 50) {
+            jsonResponse(false, 'Panjang teks spesifikasi produk melebihi batas maksimum.', [], 400);
+        }
+        if ($name === '' || $description === '' || !is_finite($price) || $price <= 0 || $price > 999999999999) {
+            jsonResponse(false, 'Nama parfum, deskripsi, dan harga yang valid wajib diisi.', [], 400);
+        }
+        if ($stock <= 0 || $volumeMl <= 0 || $volumeMl > 10000) {
+            jsonResponse(false, 'Stok dan volume produk harus valid (> 0).', [], 400);
+        }
 
         // ── Auto-derive Series Category & Edition Type strictly by stock & auction ──
         if ($isAuction && isset($input['edition_type']) && $input['edition_type'] === 'auction_ticket') {
@@ -201,34 +258,31 @@ switch ($action) {
         } elseif ($isAuction) {
             $seriesCategory = 'Auction';
             $editionType   = ($stock === 1) ? '1-of-1' : 'Series-24';
-            $editionSerial = trim($input['edition_serial'] ?? '') ?: ('#KURO-AUC-' . strtoupper(substr(md5(uniqid()), 0, 4)) . " (Lelang 1 of {$stock})");
+            $editionSerial = trim((string)($input['edition_serial'] ?? '')) ?: ('#KURO-AUC-' . strtoupper(bin2hex(random_bytes(2))) . " (Lelang 1 of {$stock})");
         } elseif ($stock === 1) {
             $seriesCategory = 'Limited Edition';
             $editionType   = '1-of-1';
-            $editionSerial = trim($input['edition_serial'] ?? '') ?: ('#KURO-' . strtoupper(substr(md5(uniqid()), 0, 6)) . ' (1 of 1 Global Edition)');
+            $editionSerial = trim((string)($input['edition_serial'] ?? '')) ?: ('#KURO-' . strtoupper(bin2hex(random_bytes(3))) . ' (1 of 1 Global Edition)');
         } elseif ($stock <= 8) {
             $seriesCategory = 'Premium Series';
             $editionType   = 'Series-24';
-            $editionSerial = trim($input['edition_serial'] ?? '') ?: "Premium Series Edition (Limit {$stock} Botol)";
+            $editionSerial = trim((string)($input['edition_serial'] ?? '')) ?: "Premium Series Edition (Limit {$stock} Botol)";
         } elseif ($stock <= 12) {
             $seriesCategory = 'Deluxe Series';
             $editionType   = 'Series-24';
-            $editionSerial = trim($input['edition_serial'] ?? '') ?: "Deluxe Series Edition (Limit {$stock} Botol)";
+            $editionSerial = trim((string)($input['edition_serial'] ?? '')) ?: "Deluxe Series Edition (Limit {$stock} Botol)";
         } else {
             $seriesCategory = 'Reguler Series';
             $editionType   = 'Series-24';
-            $editionSerial = trim($input['edition_serial'] ?? '') ?: "Reguler Series Edition (Limit {$stock} Botol)";
+            $editionSerial = trim((string)($input['edition_serial'] ?? '')) ?: "Reguler Series Edition (Limit {$stock} Botol)";
         }
-
-        if (empty($name) || empty($description) || $price <= 0) {
-            jsonResponse(false, 'Nama parfum, deskripsi, dan harga wajib diisi.', [], 400);
-        }
-        if ($stock <= 0) {
-            jsonResponse(false, 'Stok produk harus lebih dari 0.', [], 400);
+        if (mb_strlen($editionSerial) > 50) {
+            $editionSerial = mb_substr($editionSerial, 0, 50);
         }
 
         // Generate unique slug
-        $baseSlug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
+        $baseSlug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-')) ?: 'kuro-flacon';
+        $baseSlug = substr($baseSlug, 0, 85);
         $slug = $baseSlug;
         $counter = 1;
         while (true) {
@@ -239,25 +293,35 @@ switch ($action) {
             $counter++;
         }
 
-        $stmt = $db->prepare("
-            INSERT INTO products (
-                slug, name, subtitle, japanese_name, edition_type, series_category, edition_serial,
-                price, stock, initial_stock, volume_ml, concentration, description, philosophy,
-                flacon_craftsmanship, image_url, status,
-                is_auction, auction_status, auction_start_price, auction_increment, auction_end_time,
-                created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-        ");
-        $stmt->execute([
-            $slug, $name, $subtitle, $japaneseName, $editionType, $seriesCategory, $editionSerial,
-            $price, $stock, $stock, $volumeMl, $concentration, $description, $philosophy,
-            $flaconCraftsmanship, $imageUrl, $status,
-            $isAuction, $auctionStatus, $auctionStartPrice, $auctionIncrement, $auctionEndTime,
-        ]);
-        $newId = (int)$db->lastInsertId();
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare("
+                INSERT INTO products (
+                    slug, name, subtitle, japanese_name, edition_type, series_category, edition_serial,
+                    price, stock, initial_stock, volume_ml, concentration, description, philosophy,
+                    flacon_craftsmanship, image_url, status,
+                    is_auction, auction_status, auction_start_price, auction_increment, auction_end_time,
+                    created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            ");
+            $stmt->execute([
+                $slug, $name, $subtitle, $japaneseName, $editionType, $seriesCategory, $editionSerial,
+                $price, $stock, $stock, $volumeMl, $concentration, $description, $philosophy,
+                $flaconCraftsmanship, $imageUrl, $status,
+                $isAuction, $auctionStatus, $auctionStartPrice, $auctionIncrement, $auctionEndTime,
+            ]);
+            $newId = (int)$db->lastInsertId();
 
-        // Olfactory notes
-        selfInsertNotes($db, $newId, $input);
+            // Olfactory notes
+            selfInsertNotes($db, $newId, $input);
+            $db->commit();
+        } catch (PDOException $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            error_log('[Kuro Product Create Error] ' . $e->getMessage());
+            jsonResponse(false, 'Gagal menyimpan produk baru. Silakan periksa data masukan.', [], 500);
+        }
 
         jsonResponse(true, "Karya parfum baru '{$name}' ({$seriesCategory}) berhasil ditambahkan ke katalog Kuro Atelier.", [
             'id'              => $newId,
@@ -270,6 +334,7 @@ switch ($action) {
         break;
 
     case 'update':
+        requirePost();
         requireAdmin();
         $id = (int)($input['id'] ?? 0);
         if ($id <= 0) {
@@ -284,25 +349,48 @@ switch ($action) {
             jsonResponse(false, 'Produk tidak ditemukan.', [], 404);
         }
 
-        $name = trim($input['name'] ?? $existing['name']);
-        $subtitle = trim($input['subtitle'] ?? $existing['subtitle']);
-        $japaneseName = trim($input['japanese_name'] ?? $existing['japanese_name']);
+        $name = trim((string)($input['name'] ?? $existing['name']));
+        $subtitle = trim((string)($input['subtitle'] ?? $existing['subtitle']));
+        $japaneseName = trim((string)($input['japanese_name'] ?? $existing['japanese_name']));
         $price = isset($input['price']) ? (float)$input['price'] : (float)$existing['price'];
         $stock = isset($input['stock']) ? (int)$input['stock'] : (int)$existing['stock'];
         $volumeMl = isset($input['volume_ml']) ? (int)$input['volume_ml'] : (int)$existing['volume_ml'];
-        $concentration = trim($input['concentration'] ?? $existing['concentration']);
-        $description = trim($input['description'] ?? $existing['description']);
-        $philosophy = trim($input['philosophy'] ?? ($existing['philosophy'] ?: $description));
-        $flaconCraftsmanship = trim($input['flacon_craftsmanship'] ?? $existing['flacon_craftsmanship']);
-        $imageUrl = trim($input['image_url'] ?? $existing['image_url']);
-        $status = $input['status'] ?? $existing['status'];
+        $concentration = trim((string)($input['concentration'] ?? $existing['concentration']));
+        $description = trim((string)($input['description'] ?? $existing['description']));
+        $philosophy = trim((string)($input['philosophy'] ?? ($existing['philosophy'] ?: $description)));
+        $flaconCraftsmanship = trim((string)($input['flacon_craftsmanship'] ?? $existing['flacon_craftsmanship']));
+        $imageUrlRaw = trim((string)($input['image_url'] ?? $existing['image_url']));
+        $status = (string)($input['status'] ?? $existing['status']);
+
+        $imageUrl = sanitizeImageUrl($imageUrlRaw);
+        if ($imageUrl === null) {
+            jsonResponse(false, 'Path atau URL gambar produk tidak valid. Gunakan aset lokal assets/images/ atau URL HTTPS yang valid.', [], 400);
+        }
+        if (!in_array($status, ['available', 'reserved', 'acquired'], true)) {
+            jsonResponse(false, 'Status inventaris tidak valid.', [], 400);
+        }
+        if (mb_strlen($name) > 150 || mb_strlen($subtitle) > 255 || mb_strlen($japaneseName) > 100 || mb_strlen($concentration) > 50) {
+            jsonResponse(false, 'Panjang teks spesifikasi produk melebihi batas maksimum.', [], 400);
+        }
+        if ($name === '' || !is_finite($price) || $price <= 0 || $price > 999999999999) {
+            jsonResponse(false, 'Nama parfum dan harga yang valid tidak boleh kosong.', [], 400);
+        }
+        if ($stock < 0 || $volumeMl <= 0 || $volumeMl > 10000) {
+            jsonResponse(false, 'Stok (>= 0) dan volume (> 0) harus bernilai valid.', [], 400);
+        }
 
         // Auction flags
-        $isAuction = isset($input['is_auction']) ? (int)$input['is_auction'] : (int)$existing['is_auction'];
-        $auctionStatus = $isAuction ? ($input['auction_status'] ?? ($existing['auction_status'] ?: 'upcoming')) : null;
+        $isAuction = (isset($input['is_auction']) ? (int)$input['is_auction'] : (int)$existing['is_auction']) ? 1 : 0;
+        $auctionStatus = $isAuction ? (string)($input['auction_status'] ?? ($existing['auction_status'] ?: 'upcoming')) : null;
+        if ($isAuction && !in_array($auctionStatus, ['upcoming', 'open', 'closed', 'cancelled'], true)) {
+            jsonResponse(false, 'Status lelang tidak valid.', [], 400);
+        }
         $auctionStartPrice = $isAuction ? (isset($input['auction_start_price']) ? (float)$input['auction_start_price'] : (float)$existing['auction_start_price']) : null;
         $auctionIncrement = $isAuction ? (isset($input['auction_increment']) ? (float)$input['auction_increment'] : (float)$existing['auction_increment']) : null;
-        $auctionEndTime = $isAuction ? (!empty($input['auction_end_time']) ? trim($input['auction_end_time']) : $existing['auction_end_time']) : null;
+        $auctionEndTime = $isAuction ? (!empty($input['auction_end_time']) ? trim((string)$input['auction_end_time']) : $existing['auction_end_time']) : null;
+        if ($auctionEndTime !== null && strtotime((string)$auctionEndTime) === false) {
+            jsonResponse(false, 'Format waktu akhir lelang tidak valid.', [], 400);
+        }
 
         // ── Auto-derive Series Category & Edition Type strictly by stock & auction ──
         if ($isAuction && ($existing['edition_type'] === 'auction_ticket' || ($input['edition_type'] ?? '') === 'auction_ticket')) {
@@ -326,10 +414,10 @@ switch ($action) {
         }
 
         // Edition serial
-        $editionSerial = trim($input['edition_serial'] ?? '');
-        if (empty($editionSerial)) {
+        $editionSerial = trim((string)($input['edition_serial'] ?? ''));
+        if ($editionSerial === '') {
             if ($seriesCategory === 'Limited Edition') {
-                $editionSerial = $existing['edition_serial'] ?: ('#KURO-' . strtoupper(substr(md5(uniqid()), 0, 6)) . ' (1 of 1 Global Edition)');
+                $editionSerial = $existing['edition_serial'] ?: ('#KURO-' . strtoupper(bin2hex(random_bytes(3))) . ' (1 of 1 Global Edition)');
             } elseif ($seriesCategory === 'Premium Series') {
                 $editionSerial = "Premium Series Edition (Limit {$stock} Botol)";
             } elseif ($seriesCategory === 'Deluxe Series') {
@@ -340,33 +428,42 @@ switch ($action) {
                 $editionSerial = $existing['edition_serial'];
             }
         }
-
-        if (empty($name) || $price <= 0) {
-            jsonResponse(false, 'Nama parfum dan harga tidak boleh kosong.', [], 400);
+        if (mb_strlen($editionSerial) > 50) {
+            $editionSerial = mb_substr($editionSerial, 0, 50);
         }
 
-        $initialStock = isset($input['initial_stock']) ? (int)$input['initial_stock'] : ($existing['initial_stock'] ?: $stock);
+        $initialStock = isset($input['initial_stock']) ? max(0, (int)$input['initial_stock']) : ($existing['initial_stock'] ?: $stock);
 
-        $upd = $db->prepare("
-            UPDATE products SET
-                name = ?, subtitle = ?, japanese_name = ?, edition_type = ?, series_category = ?, edition_serial = ?,
-                price = ?, stock = ?, initial_stock = ?, volume_ml = ?, concentration = ?, description = ?,
-                philosophy = ?, flacon_craftsmanship = ?, image_url = ?, status = ?,
-                is_auction = ?, auction_status = ?, auction_start_price = ?, auction_increment = ?, auction_end_time = ?
-            WHERE id = ?
-        ");
-        $upd->execute([
-            $name, $subtitle, $japaneseName, $editionType, $seriesCategory, $editionSerial,
-            $price, $stock, $initialStock, $volumeMl, $concentration, $description,
-            $philosophy, $flaconCraftsmanship, $imageUrl, $status,
-            $isAuction, $auctionStatus, $auctionStartPrice, $auctionIncrement, $auctionEndTime,
-            $id
-        ]);
+        $db->beginTransaction();
+        try {
+            $upd = $db->prepare("
+                UPDATE products SET
+                    name = ?, subtitle = ?, japanese_name = ?, edition_type = ?, series_category = ?, edition_serial = ?,
+                    price = ?, stock = ?, initial_stock = ?, volume_ml = ?, concentration = ?, description = ?,
+                    philosophy = ?, flacon_craftsmanship = ?, image_url = ?, status = ?,
+                    is_auction = ?, auction_status = ?, auction_start_price = ?, auction_increment = ?, auction_end_time = ?
+                WHERE id = ?
+            ");
+            $upd->execute([
+                $name, $subtitle, $japaneseName, $editionType, $seriesCategory, $editionSerial,
+                $price, $stock, $initialStock, $volumeMl, $concentration, $description,
+                $philosophy, $flaconCraftsmanship, $imageUrl, $status,
+                $isAuction, $auctionStatus, $auctionStartPrice, $auctionIncrement, $auctionEndTime,
+                $id
+            ]);
 
-        // If notes provided in update, update olfactory notes
-        if (isset($input['top_notes']) || isset($input['heart_notes']) || isset($input['base_notes'])) {
-            $db->prepare("DELETE FROM olfactory_notes WHERE product_id = ?")->execute([$id]);
-            selfInsertNotes($db, $id, $input);
+            // If notes provided in update, update olfactory notes
+            if (isset($input['top_notes']) || isset($input['heart_notes']) || isset($input['base_notes'])) {
+                $db->prepare("DELETE FROM olfactory_notes WHERE product_id = ?")->execute([$id]);
+                selfInsertNotes($db, $id, $input);
+            }
+            $db->commit();
+        } catch (PDOException $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            error_log('[Kuro Product Update Error] ' . $e->getMessage());
+            jsonResponse(false, 'Gagal memperbarui data produk.', [], 500);
         }
 
         jsonResponse(true, "Karya parfum '{$name}' ({$seriesCategory}) berhasil diperbarui.", [
@@ -379,8 +476,9 @@ switch ($action) {
         break;
 
     case 'delete':
+        requirePost();
         requireAdmin();
-        $id = (int)($input['id'] ?? ($_GET['id'] ?? 0));
+        $id = (int)($input['id'] ?? 0);
         if ($id <= 0) {
             jsonResponse(false, 'ID Produk tidak valid.', [], 400);
         }
@@ -413,15 +511,28 @@ switch ($action) {
         break;
 
     case 'update_status':
+        requirePost();
         requireAdmin();
         $id = (int)($input['id'] ?? 0);
         $status = $input['status'] ?? '';
 
-        if (!in_array($status, ['available', 'reserved', 'acquired'])) {
+        if ($id <= 0) {
+            jsonResponse(false, 'ID Produk tidak valid.', [], 400);
+        }
+
+        if (!in_array($status, ['available', 'reserved', 'acquired'], true)) {
             jsonResponse(false, 'Status inventaris tidak valid.', [], 400);
         }
 
-        $db->prepare("UPDATE products SET status = ? WHERE id = ?")->execute([$status, $id]);
+        $stmt = $db->prepare("UPDATE products SET status = ? WHERE id = ?");
+        $stmt->execute([$status, $id]);
+        if ($stmt->rowCount() === 0) {
+            $exists = $db->prepare("SELECT id FROM products WHERE id = ?");
+            $exists->execute([$id]);
+            if (!$exists->fetch()) {
+                jsonResponse(false, 'Produk tidak ditemukan.', [], 404);
+            }
+        }
         jsonResponse(true, "Status ketersediaan flacon edisi berhasil diperbarui ke: {$status}", [
             'id' => $id,
             'status' => $status

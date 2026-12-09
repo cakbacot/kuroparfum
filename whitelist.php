@@ -26,22 +26,45 @@ require_once __DIR__ . '/includes/header.php';
                 AKSES VIP & KURASI ANGGOTA
             </h1>
             <p class="text-stone-400 text-sm leading-relaxed font-light">
-                Karya wewangian 1-of-1 Kuro Atelier hanya diciptakan satu botol di seluruh dunia. Untuk menjaga integritas dan warisan karya, alokasi kepemilikan hanya diberikan melalui sistem kurasi personal atau undangan resmi.
+                Karya wewangian 1-of-1 Kuro Atelier hanya diciptakan satu botol di seluruh dunia. Pemegang <strong>Kode Undangan VIP</strong> langsung aktif menjadi Sovereign Member tanpa menunggu kurasi.
             </p>
         </div>
+
+        <?php if ($isUserWhitelisted || $isUserAdmin): ?>
+            <div class="glass-kuro border border-emerald-500/50 bg-emerald-950/25 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-300 shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-serif-luxury font-bold text-emerald-300 tracking-wider block">STATUS ANGGOTA: SOVEREIGN VIP / WHITELIST AKTIF</span>
+                        <p class="text-[11px] text-stone-300">Akun Anda sudah memiliki akses VIP penuh (1-of-1 Bespoke, Ruang Lelang, dan Concierge Privat).</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <a href="koleksi.php" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold flex-1 sm:flex-initial text-center">Ruang Pamer</a>
+                    <a href="lelang.php" class="btn-outline-gold px-4 py-2 rounded-xl text-xs font-semibold flex-1 sm:flex-initial text-center">Ruang Lelang</a>
+                </div>
+            </div>
+        <?php elseif ($currentUser): ?>
+            <div class="glass-kuro border border-amber-500/30 bg-amber-950/20 rounded-2xl p-4 flex items-center gap-3 text-xs text-amber-200">
+                <i data-lucide="key" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Anda masuk sebagai <strong><?= htmlspecialchars($currentUser['name']) ?></strong>. Masukkan Kode Undangan VIP di bawah ini untuk langsung aktif menjadi Member VIP tanpa menunggu kurasi.</span>
+            </div>
+        <?php endif; ?>
 
         <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
             <!-- Left Column: Forms (Tabs: Kode Undangan vs Pengajuan Kurasi) -->
-            <div class="lg:col-span-7 glass-kuro border border-amber-500/40 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div class="lg:col-span-7 glass-kuro border border-amber-500/40 rounded-3xl p-5 sm:p-8 space-y-6 shadow-2xl">
                 
                 <!-- Tab Buttons -->
-                <div class="flex border-b border-stone-800 text-xs font-serif-luxury tracking-wider">
-                    <button id="page-tab-invite" onclick="switchPageWhitelistTab('invite')" class="flex-1 py-3 text-center text-amber-300 border-b-2 border-amber-400 font-bold transition-all">
+                <div class="flex flex-wrap sm:flex-nowrap border-b border-stone-800 text-xs font-serif-luxury tracking-wider">
+                    <button id="page-tab-invite" onclick="switchPageWhitelistTab('invite')" class="flex-1 py-3 px-2 text-center text-amber-300 border-b-2 border-amber-400 font-bold transition-all">
                         KODE UNDANGAN VIP
                     </button>
-                    <button id="page-tab-apply" onclick="switchPageWhitelistTab('apply')" class="flex-1 py-3 text-center text-stone-400 hover:text-white transition-all">
+                    <button id="page-tab-apply" onclick="switchPageWhitelistTab('apply')" class="flex-1 py-3 px-2 text-center text-stone-400 hover:text-white transition-all">
                         PENGAJUAN KURASI IDENTITAS
                     </button>
                 </div>
@@ -49,7 +72,7 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Tab 1: Redeem Invite Code -->
                 <div id="page-view-invite" class="space-y-5">
                     <p class="text-xs text-stone-400 font-light leading-relaxed">
-                        Jika Anda telah menerima surat undangan fisik bersegel lilin merah atau kode rahasia dari Kuro Patron, masukkan kode otentikasi Anda di bawah ini:
+                        Jika Anda telah menerima kode undangan VIP dari Kuro Atelier, masukkan di bawah ini—status <strong>Sovereign VIP / Whitelist</strong> Anda akan <strong>langsung aktif otomatis</strong> tanpa menunggu kurasi:
                     </p>
 
                     <div class="space-y-3">
@@ -93,6 +116,10 @@ require_once __DIR__ . '/includes/header.php';
                         <div>
                             <label class="text-[10px] font-mono text-stone-400 uppercase">Preferensi Profil Aroma (Opsional)</label>
                             <input type="text" name="olfactory_preference" placeholder="Contoh: Dark Kyara Oud, Smoked Rose, Ambergris" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-mono text-amber-400/90 uppercase">Kode Undangan VIP (Opsional — Langsung Aktif Tanpa Kurasi)</label>
+                            <input type="text" name="invite_code" placeholder="Contoh: KURO-VIP-2026 (Kosongkan jika belum punya)" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-xs text-amber-200 uppercase font-mono outline-none">
                         </div>
 
                         <button type="submit" class="btn-gold w-full py-3.5 rounded-xl text-xs font-bold shadow-lg flex items-center justify-center gap-2 mt-4">

@@ -113,6 +113,14 @@ CREATE TABLE IF NOT EXISTS `orders` (
     FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 8. Persistent Rate Limiting Table (Brute-force Protection)
+CREATE TABLE IF NOT EXISTS `rate_limits` (
+    `rate_key` VARCHAR(191) NOT NULL PRIMARY KEY,
+    `attempts` INT NOT NULL DEFAULT 0,
+    `window_start` INT NOT NULL,
+    `locked_until` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ===================================================
 -- SEED INITIAL DATA
 -- ===================================================

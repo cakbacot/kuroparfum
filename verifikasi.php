@@ -104,6 +104,7 @@ async function verifyCertificateInput() {
         const res = await fetch(`api/orders.php?action=verify_coa&serial=${encodeURIComponent(serial)}`);
         const data = await res.json();
         
+        const esc = (s) => (typeof KuroApp !== 'undefined' && KuroApp.escapeHtml) ? KuroApp.escapeHtml(s) : String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
         resultBox.classList.remove('hidden');
         if (data.success) {
             if (typeof KuroApp !== 'undefined') KuroApp.playZenChime('bell');
@@ -115,16 +116,16 @@ async function verifyCertificateInput() {
                         <span>TERVERIFIKASI OTENTIK • TERCATAT DALAM ARSIP RESMI KURO ATELIER TOKYO</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-300 pt-2 border-t border-emerald-500/30">
-                        <div><span class="text-stone-500 font-mono">Mahakarya:</span> <strong class="text-white block">${c.product_name}</strong></div>
-                        <div><span class="text-stone-500 font-mono">Serial Edisi:</span> <span class="font-mono text-amber-300 block">${c.edition_serial}</span></div>
-                        <div><span class="text-stone-500 font-mono">Pemilik Tunggal:</span> <strong class="text-white block">${c.owner_name}</strong></div>
-                        <div><span class="text-stone-500 font-mono">Afiliasi / Gelar:</span> <span class="text-stone-400 block">${c.title_company || 'Sovereign Collector'}</span></div>
-                        <div><span class="text-stone-500 font-mono">Nomor Seri COA:</span> <span class="font-mono text-amber-200 block">${c.coa_serial}</span></div>
-                        <div><span class="text-stone-500 font-mono">Tanggal Peresmian:</span> <span class="font-mono text-stone-400 block">${c.acquired_at}</span></div>
+                        <div><span class="text-stone-500 font-mono">Mahakarya:</span> <strong class="text-white block">${esc(c.product_name)}</strong></div>
+                        <div><span class="text-stone-500 font-mono">Serial Edisi:</span> <span class="font-mono text-amber-300 block">${esc(c.edition_serial)}</span></div>
+                        <div><span class="text-stone-500 font-mono">Pemilik Tunggal:</span> <strong class="text-white block">${esc(c.owner_name)}</strong></div>
+                        <div><span class="text-stone-500 font-mono">Afiliasi / Gelar:</span> <span class="text-stone-400 block">${esc(c.title_company || 'Sovereign Collector')}</span></div>
+                        <div><span class="text-stone-500 font-mono">Nomor Seri COA:</span> <span class="font-mono text-amber-200 block">${esc(c.coa_serial)}</span></div>
+                        <div><span class="text-stone-500 font-mono">Tanggal Peresmian:</span> <span class="font-mono text-stone-400 block">${esc(c.acquired_at)}</span></div>
                     </div>
                     ${c.custom_engraving ? `
                         <div class="pt-2 border-t border-emerald-500/30 text-xs text-stone-400">
-                            Ukiran Kustom Plat Emas: <span class="italic text-amber-200">"${c.custom_engraving}"</span>
+                            Ukiran Kustom Plat Emas: <span class="italic text-amber-200">"${esc(c.custom_engraving)}"</span>
                         </div>
                     ` : ''}
                 </div>
@@ -133,7 +134,7 @@ async function verifyCertificateInput() {
             resultBox.innerHTML = `
                 <div class="p-5 rounded-xl border border-rose-500/50 bg-rose-950/20 text-rose-300 text-xs text-center flex items-center justify-center gap-2">
                     <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                    <span>${data.message}</span>
+                    <span>${esc(data.message)}</span>
                 </div>
             `;
         }

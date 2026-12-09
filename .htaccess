@@ -5,8 +5,8 @@
 # 1. Disable Directory Browsing / Indexing
 Options -Indexes
 
-# 2. Block Direct Access to Sensitive Files and Directories
-<FilesMatch "^(\.git|\.env|composer\.(json|lock)|.*\.sql|.*\.ini|.*\.bat|.*\.md)$">
+# 2. Block Direct Access to Sensitive Files and Dotfiles
+<FilesMatch "^(\.(?!well-known)|composer\.(json|lock)|package(-lock)?\.json|.*\.sql|.*\.ini|.*\.bat|.*\.sh|.*\.ps1|.*\.md|.*\.pdf|.*\.log|.*\.bak|.*\.tmp|.*\.old|.*\.cookie|.*cookie.*\.txt|.*\.example|.*\.conf)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -16,15 +16,15 @@ Options -Indexes
     </IfModule>
 </FilesMatch>
 
-# 3. Protect internal directories from direct HTTP exposure
+# 3. Protect internal & VCS directories from direct HTTP exposure
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^config/ - [F,L]
-    RewriteRule ^database/ - [F,L]
+    RewriteRule ^(\.git|config|database|includes|scratch|secrets)(/|$) - [F,L]
 </IfModule>
 
 # 4. HTTP Security Headers
 <IfModule mod_headers.c>
+    Header always unset X-Powered-By
     # Prevent clickjacking / frame embedding
     Header set X-Frame-Options "SAMEORIGIN"
     # Prevent MIME sniffing
@@ -33,4 +33,8 @@ Options -Indexes
     Header set X-XSS-Protection "1; mode=block"
     # Referrer policy
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    # Permissions policy
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    # Content Security Policy baseline
+    Header set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
 </IfModule>

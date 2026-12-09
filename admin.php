@@ -103,20 +103,20 @@ require_once __DIR__ . '/includes/header.php';
 
         <!-- Admin Tab Navigation -->
         <div class="flex border-b border-stone-800 text-xs font-serif-luxury tracking-wider gap-2 overflow-x-auto pb-1">
-            <button id="admin-tab-btn-orders" onclick="KuroApp.switchAdminTab('orders')" class="px-5 py-3 rounded-t-xl bg-stone-900 border-t border-x border-amber-400/60 text-amber-300 font-bold flex items-center gap-2 transition-all">
+            <button id="admin-tab-btn-orders" onclick="KuroApp.switchAdminTab('orders')" class="px-4 sm:px-5 py-3 rounded-t-xl bg-stone-900 border-t border-x border-amber-400/60 text-amber-300 font-bold flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <i data-lucide="package" class="w-4 h-4"></i>
-                <span>PESANAN & PENGIRIMAN (FULFILLMENT)</span>
+                <span>PESANAN &amp; PENGIRIMAN (FULFILLMENT)</span>
             </button>
-            <button id="admin-tab-btn-products" onclick="KuroApp.switchAdminTab('products')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all">
+            <button id="admin-tab-btn-products" onclick="KuroApp.switchAdminTab('products')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <i data-lucide="flask-conical" class="w-4 h-4"></i>
                 <span>KATALOG PRODUK</span>
             </button>
-            <button id="admin-tab-btn-auction" onclick="KuroApp.switchAdminTab('auction')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all"><i data-lucide="gavel" class="w-4 h-4"></i><span>LELANG</span></button>
-            <button id="admin-tab-btn-whitelist" onclick="KuroApp.switchAdminTab('whitelist')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all">
+            <button id="admin-tab-btn-auction" onclick="KuroApp.switchAdminTab('auction')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0"><i data-lucide="gavel" class="w-4 h-4"></i><span>LELANG</span></button>
+            <button id="admin-tab-btn-whitelist" onclick="KuroApp.switchAdminTab('whitelist')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <i data-lucide="scroll" class="w-4 h-4"></i>
                 <span>KURASI WHITELIST</span>
             </button>
-            <button id="admin-tab-btn-invites" onclick="KuroApp.switchAdminTab('invites')" class="px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all">
+            <button id="admin-tab-btn-invites" onclick="KuroApp.switchAdminTab('invites')" class="px-4 sm:px-5 py-3 rounded-t-xl text-stone-400 hover:text-white hover:bg-stone-900/50 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <i data-lucide="key" class="w-4 h-4"></i>
                 <span>KODE UNDANGAN VIP</span>
             </button>
@@ -134,7 +134,7 @@ require_once __DIR__ . '/includes/header.php';
                     <button onclick="KuroApp.filterAdminOrders('payment', 'pending')" id="filter-pay-pending" class="px-2.5 py-1 rounded-lg text-xs bg-stone-900 text-stone-400 hover:text-white border border-stone-800">Belum Bayar</button>
                     <button onclick="KuroApp.filterAdminOrders('payment', 'confirmed')" id="filter-pay-confirmed" class="px-2.5 py-1 rounded-lg text-xs bg-stone-900 text-stone-400 hover:text-white border border-stone-800">Lunas</button>
 
-                    <span class="text-[10px] font-mono text-stone-500 uppercase ml-3 mr-1">Pengiriman:</span>
+                    <span class="w-full sm:w-auto text-[10px] font-mono text-stone-500 uppercase sm:ml-3 mr-1 mt-1 sm:mt-0">Pengiriman:</span>
                     <button onclick="KuroApp.filterAdminOrders('fulfillment', '')" id="filter-ful-all" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">Semua</button>
                     <button onclick="KuroApp.filterAdminOrders('fulfillment', 'menunggu')" id="filter-ful-menunggu" class="px-2.5 py-1 rounded-lg text-xs bg-stone-900 text-stone-400 hover:text-white border border-stone-800">Menunggu</button>
                     <button onclick="KuroApp.filterAdminOrders('fulfillment', 'dikemas')" id="filter-ful-dikemas" class="px-2.5 py-1 rounded-lg text-xs bg-stone-900 text-stone-400 hover:text-white border border-stone-800">📦 Dikemas</button>
@@ -186,7 +186,7 @@ require_once __DIR__ . '/includes/header.php';
              PANEL TAB 3: WHITELIST REQUESTS
              ============================================== -->
         <div id="admin-panel-whitelist" class="space-y-6 hidden">
-            <div class="glass-kuro p-4 rounded-xl border border-stone-800 flex items-center justify-between">
+            <div class="glass-kuro p-4 rounded-xl border border-stone-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="font-serif-luxury text-sm font-bold text-white tracking-wider">PERMOHONAN KURASI KOLEKTOR (WHITELIST)</h3>
                     <p class="text-xs text-stone-400">Verifikasi calon pembeli untuk akses karya eksklusif 1-of-1 Bespoke</p>
@@ -461,7 +461,7 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="admin-prod-is-auction" class="text-xs text-amber-300 font-mono cursor-pointer">Produk ini bisa dilelang (aktifkan konfigurasi lelang)</label>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone-800">
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-stone-800">
                 <button type="button" onclick="KuroApp.closeProductModal()" class="btn-outline-gold px-5 py-2.5 rounded-xl text-xs">
                     Batal
                 </button>
@@ -535,7 +535,7 @@ require_once __DIR__ . '/includes/header.php';
                 <textarea id="admin-order-notes" rows="3" placeholder="Contoh: Flacon telah disegel dengan stempel cap lilin merah dan kurir bersarung tangan sutra hitam dalam perjalanan..." class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none resize-none"></textarea>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone-800">
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-stone-800">
                 <button type="button" onclick="KuroApp.closeOrderModal()" class="btn-outline-gold px-5 py-2.5 rounded-xl text-xs">
                     Batal
                 </button>

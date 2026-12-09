@@ -1,4 +1,8 @@
 <?php
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
 // ===================================================
 // Kuro Atelier - Shared Executive Navigation & Header
 // ===================================================
@@ -19,6 +23,7 @@ $currentPage = $currentPage ?? 'home';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars(getCsrfToken()) ?>">
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <meta name="description" content="Kuro Atelier Haute Parfumerie Tokyo. Mahakarya wewangian 1-of-1 bespoke dan Series 24 beraroma kayu Kyara 300 tahun dalam flacon kristal obsidian berukir emas 24K.">
 
@@ -66,17 +71,17 @@ $currentPage = $currentPage ?? 'home';
          MAIN EXECUTIVE NAVIGATION BAR
          =================================================== -->
     <header class="sticky top-0 z-40 glass-kuro border-b border-gold-subtle">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4rem] sm:h-20 py-2 sm:py-0 flex items-center justify-between gap-2">
             <!-- Brand Logo -->
-            <a href="index.php" class="flex items-center gap-3.5 group">
-                <div class="w-11 h-11 rounded-lg bg-black border border-gold-subtle flex items-center justify-center text-amber-400 font-kanji text-2xl font-bold group-hover:border-amber-400 transition-colors shadow-lg">
+            <a href="index.php" class="flex items-center gap-2 sm:gap-3.5 group min-w-0 shrink">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-black border border-gold-subtle flex items-center justify-center text-amber-400 font-kanji text-xl sm:text-2xl font-bold group-hover:border-amber-400 transition-colors shadow-lg shrink-0">
                     黒
                 </div>
-                <div>
-                    <div class="font-serif-luxury font-bold text-xl tracking-[0.25em] text-white group-hover:text-amber-300 transition-colors">
+                <div class="min-w-0">
+                    <div class="font-serif-luxury font-bold text-base sm:text-xl tracking-[0.16em] sm:tracking-[0.25em] text-white group-hover:text-amber-300 transition-colors leading-tight">
                         KURO
                     </div>
-                    <div class="text-[9px] font-mono tracking-[0.35em] text-amber-400/80 uppercase">
+                    <div class="text-[8px] sm:text-[9px] font-mono tracking-[0.14em] sm:tracking-[0.35em] text-amber-400/80 uppercase truncate">
                         ATELIER TOKYO • 1-OF-1
                     </div>
                 </div>
@@ -113,16 +118,16 @@ $currentPage = $currentPage ?? 'home';
             </nav>
 
             <!-- Actions Right -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <!-- Shopping Cart Button for Series 24 -->
-                <button id="nav-cart-btn" onclick="KuroApp.openCartDrawer()" title="Keranjang Belanja Series 24" class="relative glass-kuro px-3 py-1.5 rounded-full border border-stone-800 hover:border-amber-500/40 flex items-center gap-2 transition-all">
+                <button id="nav-cart-btn" onclick="KuroApp.openCartDrawer()" title="Keranjang Belanja Series 24" class="relative glass-kuro px-2.5 sm:px-3 py-1.5 rounded-full border border-stone-800 hover:border-amber-500/40 flex items-center gap-2 transition-all">
                     <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
                     <span class="text-xs text-stone-300 font-serif-luxury tracking-widest hidden sm:inline">KERANJANG</span>
                     <span id="nav-cart-count" class="hidden absolute -top-1.5 -right-1.5 bg-amber-500 text-black text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center font-mono shadow-md">0</span>
                 </button>
 
                 <!-- Zen Sound Synthesizer Toggle -->
-                <button id="audio-toggle-btn" onclick="KuroApp.toggleAudio()" title="Suara Zen Lonceng Kuil Jepang" class="glass-kuro px-3 py-1.5 rounded-full border border-stone-800 hover:border-amber-500/40 flex items-center gap-2 transition-all">
+                <button id="audio-toggle-btn" onclick="KuroApp.toggleAudio()" title="Suara Zen Lonceng Kuil Jepang" class="glass-kuro px-2.5 sm:px-3 py-1.5 rounded-full border border-stone-800 hover:border-amber-500/40 flex items-center gap-2 transition-all">
                     <i data-lucide="volume-x" class="w-4 h-4 text-stone-500"></i>
                     <span class="text-xs text-stone-400 font-serif-luxury tracking-widest hidden md:inline">AUDIO OFF</span>
                 </button>
@@ -130,24 +135,24 @@ $currentPage = $currentPage ?? 'home';
                 <!-- User Session & Status Badge -->
                 <div id="user-session-badge">
                     <?php if ($currentUser): ?>
-                        <div class="flex items-center gap-2 border <?= $isUserAdmin ? 'border-amber-500/50 bg-amber-950/30 text-amber-300' : ($isUserWhitelisted ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300' : 'border-stone-700 bg-stone-900 text-stone-300') ?> px-3 py-1.5 rounded-full text-xs tracking-wider">
-                            <span class="w-2 h-2 rounded-full <?= $isUserWhitelisted || $isUserAdmin ? 'bg-amber-400 animate-ping' : 'bg-emerald-400' ?>"></span>
-                            <a href="kolektor.php" class="font-semibold text-white hover:text-amber-300 transition-colors">
+                        <div class="flex items-center gap-1.5 sm:gap-2 border <?= $isUserAdmin ? 'border-amber-500/50 bg-amber-950/30 text-amber-300' : ($isUserWhitelisted ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300' : 'border-stone-700 bg-stone-900 text-stone-300') ?> px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs tracking-wider max-w-[130px] sm:max-w-none">
+                            <span class="w-2 h-2 rounded-full shrink-0 <?= $isUserWhitelisted || $isUserAdmin ? 'bg-amber-400 animate-ping' : 'bg-emerald-400' ?>"></span>
+                            <a href="kolektor.php" class="font-semibold text-white hover:text-amber-300 transition-colors truncate max-w-[65px] sm:max-w-none">
                                 <?= htmlspecialchars(explode(' ', $currentUser['name'])[0]) ?>
                             </a>
-                            <span class="text-[10px] opacity-75 font-mono">
+                            <span class="hidden sm:inline text-[10px] opacity-75 font-mono whitespace-nowrap">
                                 (<?= $isUserAdmin ? 'KURO MASTER' : ($isUserWhitelisted ? 'SOVEREIGN VIP' : 'ANGGOTA') ?>)
                             </span>
-                            <button onclick="KuroApp.logout()" title="Keluar Sesi" class="ml-1 text-stone-400 hover:text-rose-400 transition-colors">
+                            <button onclick="KuroApp.logout()" title="Keluar Sesi" class="ml-0.5 sm:ml-1 text-stone-400 hover:text-rose-400 transition-colors shrink-0">
                                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     <?php else: ?>
-                        <div class="flex items-center gap-2">
-                            <button onclick="KuroApp.openLoginModal()" class="text-xs px-3.5 py-1.5 rounded-full text-stone-300 hover:text-amber-200 border border-stone-800 hover:border-amber-500/40 transition-colors font-medium">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <button onclick="KuroApp.openLoginModal()" class="text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-full text-stone-300 hover:text-amber-200 border border-stone-800 hover:border-amber-500/40 transition-colors font-medium whitespace-nowrap">
                                 MASUK
                             </button>
-                            <a href="whitelist.php" class="btn-outline-gold text-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-medium">
+                            <a href="whitelist.php" class="hidden sm:flex btn-outline-gold text-xs px-3.5 py-1.5 rounded-full items-center gap-1.5 font-medium whitespace-nowrap">
                                 <i data-lucide="key" class="w-3 h-3 text-amber-400"></i>
                                 <span>AKSES VIP</span>
                             </a>
@@ -156,7 +161,7 @@ $currentPage = $currentPage ?? 'home';
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden p-2 text-stone-400 hover:text-white">
+                <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden p-1.5 sm:p-2 text-stone-400 hover:text-white shrink-0" aria-label="Buka Menu">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>

@@ -1,3 +1,9 @@
+<?php
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+?>
     </main>
 
     <!-- ===================================================
@@ -121,7 +127,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-mono text-stone-400 uppercase">Kata Sandi</label>
-                    <input type="password" name="password" id="login-password" required placeholder="••••••••" autocomplete="new-password" value="" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                    <input type="password" name="password" id="login-password" required maxlength="72" placeholder="••••••••" autocomplete="new-password" value="" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
                 </div>
 
                 <button type="submit" class="btn-gold w-full py-3 rounded-xl text-xs font-bold">
@@ -133,15 +139,22 @@
             <form id="form-auth-register" onsubmit="KuroApp.submitRegister(event)" class="space-y-3 text-left hidden" autocomplete="off">
                 <div>
                     <label class="text-[10px] font-mono text-stone-400 uppercase">Nama Lengkap</label>
-                    <input type="text" name="name" required placeholder="Nama Lengkap Anda" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                    <input type="text" name="name" required maxlength="150" placeholder="Nama Lengkap Anda" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
                 </div>
                 <div>
                     <label class="text-[10px] font-mono text-stone-400 uppercase">Alamat Email</label>
-                    <input type="email" name="email" required placeholder="email@domain.com" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                    <input type="email" name="email" required maxlength="191" placeholder="email@domain.com" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
                 </div>
                 <div>
                     <label class="text-[10px] font-mono text-stone-400 uppercase">Kata Sandi Baru</label>
-                    <input type="password" name="password" required placeholder="Minimal 6 karakter" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                    <input type="password" name="password" required minlength="8" maxlength="72" placeholder="Minimal 8 karakter" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono text-stone-400 uppercase flex flex-wrap items-center justify-between gap-1">
+                        <span>Kode Undangan VIP (Opsional)</span>
+                        <span class="text-amber-400/80 text-[9px] normal-case font-sans">Langsung jadi VIP tanpa kurasi</span>
+                    </label>
+                    <input type="text" name="invite_code" id="register-invite-code" maxlength="50" placeholder="Contoh: KURO-VIP-2026" autocomplete="off" class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-amber-200 uppercase font-mono outline-none">
                 </div>
 
                 <button type="submit" class="btn-gold w-full py-3 rounded-xl text-xs font-bold mt-2">
@@ -154,10 +167,10 @@
     <!-- 2. DRAWER: SHOPPING CART (SERIES 24) -->
     <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity" onclick="KuroApp.closeCartDrawer()"></div>
-        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div class="w-screen max-w-md bg-[#0c0c0e] border-l border-amber-500/30 flex flex-col shadow-2xl">
+        <div class="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
+            <div class="w-full max-w-md bg-[#0c0c0e] border-l border-amber-500/30 flex flex-col shadow-2xl">
                 <!-- Cart Header -->
-                <div class="p-6 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+                <div class="p-4 sm:p-6 border-b border-stone-800 flex items-center justify-between bg-stone-950/80 gap-2">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-400/40 flex items-center justify-center text-amber-400">
                             <i data-lucide="shopping-bag" class="w-5 h-5"></i>
@@ -173,12 +186,12 @@
                 </div>
 
                 <!-- Cart Items List -->
-                <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                     <!-- Populated via KuroApp.renderCartDrawer() -->
                 </div>
 
                 <!-- Cart Footer -->
-                <div class="p-6 border-t border-stone-800 bg-stone-950/90 space-y-4">
+                <div class="p-4 sm:p-6 border-t border-stone-800 bg-stone-950/90 space-y-4">
                     <div class="flex items-center justify-between text-xs text-stone-400">
                         <span>Subtotal Alokasi:</span>
                         <span id="cart-drawer-subtotal" class="font-serif-luxury text-lg font-bold text-gold-gradient">Rp 0</span>
@@ -249,16 +262,16 @@
                     <input type="text" id="checkout-review-notes" placeholder="Contoh: Titipkan di lobby gedung, sertakan kartu ucapan..." class="w-full bg-stone-950 border border-stone-800 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-white outline-none">
                 </div>
 
-                <div class="flex items-center justify-between pt-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                     <div>
                         <span class="text-[10px] text-stone-500 uppercase font-mono block">TOTAL AKHIR</span>
                         <span id="checkout-review-total" class="font-serif-luxury text-xl font-bold text-gold-gradient">Rp 0</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="KuroApp.closeCartCheckout()" class="btn-outline-gold px-4 py-2.5 rounded-xl text-xs">
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                        <button type="button" onclick="KuroApp.closeCartCheckout()" class="btn-outline-gold px-4 py-2.5 rounded-xl text-xs flex-1 sm:flex-initial text-center">
                             Batal
                         </button>
-                        <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg">
+                        <button type="submit" class="btn-gold px-5 sm:px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg flex-1 sm:flex-initial">
                             <i data-lucide="lock" class="w-4 h-4"></i>
                             <span>SELESAIKAN CHECKOUT</span>
                         </button>
@@ -325,11 +338,11 @@
             </div>
 
             <!-- Message Input Footer -->
-            <div class="p-4 border-t border-stone-800 bg-stone-950 flex items-center gap-2">
-                <input type="text" id="concierge-message-input" onkeydown="if(event.key==='Enter') KuroApp.sendConciergeMessage()" placeholder="Ketik pesan konsultasi privat Anda untuk Kuro..." class="flex-1 bg-stone-900 border border-stone-800 focus:border-amber-400 rounded-xl px-4 py-2.5 text-xs text-white placeholder-stone-500 outline-none">
-                <button onclick="KuroApp.sendConciergeMessage()" class="btn-gold px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 font-bold">
+            <div class="p-3 sm:p-4 border-t border-stone-800 bg-stone-950 flex items-center gap-2">
+                <input type="text" id="concierge-message-input" onkeydown="if(event.key==='Enter') KuroApp.sendConciergeMessage()" placeholder="Ketik pesan konsultasi privat..." class="flex-1 min-w-0 bg-stone-900 border border-stone-800 focus:border-amber-400 rounded-xl px-3 sm:px-4 py-2.5 text-xs text-white placeholder-stone-500 outline-none">
+                <button onclick="KuroApp.sendConciergeMessage()" class="btn-gold px-3.5 sm:px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 font-bold shrink-0">
                     <i data-lucide="send" class="w-4 h-4"></i>
-                    <span>KIRIM</span>
+                    <span class="hidden sm:inline">KIRIM</span>
                 </button>
             </div>
         </div>
@@ -360,7 +373,7 @@
     </div>
 
     <!-- 9. TOAST NOTIFICATION COMPONENT -->
-    <div id="kuro-toast" class="fixed bottom-6 right-6 z-50 glass-kuro border border-amber-400/80 bg-stone-950/95 text-amber-200 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+    <div id="kuro-toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 max-w-md z-50 glass-kuro border border-amber-400/80 bg-stone-950/95 text-amber-200 px-4 sm:px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
         <i id="kuro-toast-icon" data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
         <span id="kuro-toast-text" class="text-xs font-medium">Notifikasi</span>
     </div>

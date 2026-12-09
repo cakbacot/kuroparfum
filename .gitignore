@@ -55,6 +55,7 @@ yarn-error.log*
 !.env.example
 config/config.local.php
 secrets/
+deploy_infinityfree/
 
 # Database dumps / backups (keep schema.sql and seed scripts in database/)
 *.sql.gz
